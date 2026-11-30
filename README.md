@@ -2,6 +2,7 @@
 
 ## ▶ [View the benchmarks (live pages)](https://viriansemail-sys.github.io/hive-cluster-benchmarks/)
 
+- [DeepSeek-V4-Flash-0731 4-bit + DSpark · 29% faster on 2 boxes](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-11-29-deepseek-v4-flash-0731-q4-dspark-2-box/)
 - [Qwen3-14B · one RTX 3090 · 779 tok/s with 32 at once](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-10-30-qwen3-14b-awq-rtx-3090-1-box/)
 - [Nemotron 3.5 Bolt 74B · one box · 19 tok/s flat to 16K](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-10-23-nemotron-3.5-bolt-74b-1-box/)
 - [DeepSeek-V4-Flash-0731 + DSpark · 21–37% faster on 2 boxes](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-10-11-deepseek-v4-flash-0731-dspark-2-box/)
@@ -20,6 +21,7 @@ Local frontier-class models, run as one model across a small home cluster: two A
 
 | Date | Model | Size | Boxes | Answer speed | Page |
 |---|---|---|---|---|---|
+| 2026-11-29 | DeepSeek-V4-Flash-0731 + DSpark (official drafter, 3 draft tokens) · UD-Q4_K_XL | 155.1 GB + 10.9 GB | 2 | ~18.4 tok/s (14.3 plain) | [open page](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-11-29-deepseek-v4-flash-0731-q4-dspark-2-box/) |
 | 2026-10-30 | Qwen3-14B (14.8B dense) · AWQ 4-bit · vLLM 0.20.0 · one RTX 3090 at 200 W | 9.4 GB | 1 | ~46.5 tok/s (779 peak, 32 at once) | [open page](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-10-30-qwen3-14b-awq-rtx-3090-1-box/) |
 | 2026-10-23 | Nemotron 3.5 Bolt 74B-A9B (74B MoE, 9B active) · UD-Q5_K_XL | 58.9 GB | 1 | ~19.4 tok/s | [open page](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-10-23-nemotron-3.5-bolt-74b-1-box/) |
 | 2026-10-11 | DeepSeek-V4-Flash-0731 + DSpark (official drafter, 3 draft tokens) · UD-IQ2_XXS | 90.9 GB + 10.9 GB | 2 | ~20 tok/s | [open page](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-10-11-deepseek-v4-flash-0731-dspark-2-box/) |

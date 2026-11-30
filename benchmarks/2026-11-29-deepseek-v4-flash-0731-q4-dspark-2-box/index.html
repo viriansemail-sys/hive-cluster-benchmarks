@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark"><title>DeepSeek-V4-Flash 4-bit on two boxes · Hive Benchmarks</title>
+<style>
+/* Beeswax & Ink by day, Lantern by night (follows the OS light/dark setting). Hive Beeswax & Ink standard */
+@font-face{font-family:"DM Serif Display";src:url("fonts/DMSerifDisplay-normal-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url("fonts/InstrumentSans-normal-400-700.woff2") format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("fonts/JetBrainsMono-normal-400-700.woff2") format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url("fonts/InstrumentSerif-normal-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Hanken Grotesk";src:url("fonts/HankenGrotesk-normal-400-700.woff2") format("woff2");font-weight:400 700;font-display:swap}
+/*light*/
+:root{
+  --f-display:"DM Serif Display",Georgia,serif; --f-ui:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --display:var(--f-display); --body:var(--f-ui); --mono:var(--f-mono);
+  color-scheme:light;
+
+  --bg:#f4e9d3; --ink:#22170b; --mute:#5f4826; --card:#fffbf2; --line:#e2d0aa; --shadow:0 6px 18px rgba(90,60,20,.10);
+  --accent:#704600; --chip-bg:#ecdfc3; --chip-ink:#4e3a1e; --track:#ecdfc3;
+  --bar-bg:#1f150b; --bar-line:#c98a2a; --bar-ink:#f2c14e; --bar-mute:#d6bd8e;
+  --ok-ink:#285f15; --ok-bg:#dcebcb; --hot:#942a1f; --hot-bg:#f8dcd5; --warn-ink:#8d4a06;
+  --s0:#2a6fb8; --s1:#b8461b; --s2:#7a45a8; --ring:#7a3f00;
+  --comb-op:.10; --comb-mask:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.6));
+  --page-glow:none; --comb-img:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2728%27%20height%3D%2749%27%20viewBox%3D%270%200%2028%2049%27%3E%3Cpath%20fill%3D%27%23a87a2c%27%20d%3D%27M13.99%209.25l13%207.5v15l-13%207.5L1%2031.75v-15l12.99-7.5zM3%2017.9v12.7l10.99%206.34%2011-6.35V17.9l-11-6.34L3%2017.9zM0%2015l12.98-7.5V0h-2v6.35L0%2012.69v2.3zm0%2018.5L12.98%2041v8h-2v-6.85L0%2035.81v-2.3zM15%200v7.5L27.99%2015H28v-2.31h-.01L17%206.35V0h-2zm0%2049v-8l12.99-7.5H28v2.31h-.01L17%2042.15V49h-2z%27/%3E%3C/svg%3E");
+  --panel:var(--card); --panel2:var(--chip-bg); --gold:#a06c18;
+  --amd:#b8461b; --nv:#285f15; --usb:#8d4a06; --lan:#2a5fb0; --ok:var(--ok-ink); --warn:var(--warn-ink);
+}
+/*dark*/
+@media (prefers-color-scheme:dark){:root{
+  --f-display:"Instrument Serif",Georgia,serif; --f-ui:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+
+  --bg:#2a2119; --ink:#f4ebdb; --mute:#c7b392; --card:rgba(255,244,222,.075); --line:rgba(255,226,170,.15); --shadow:0 10px 24px rgba(0,0,0,.22);
+  --accent:#f2c14e; --chip-bg:rgba(255,244,222,.07); --chip-ink:#e9dcc4; --track:rgba(255,244,222,.10);
+  --bar-bg:#231b14; --bar-line:#c98a2a; --bar-ink:#f8efe0; --bar-mute:#cbb593;
+  --ok-ink:#b8e993; --ok-bg:rgba(155,219,106,.15); --hot:#ffaba0; --hot-bg:rgba(255,122,107,.16); --warn-ink:#ffbf6b;
+  --s0:#4f94e0; --s1:#da6a32; --s2:#a878d8; --ring:#f2c14e;
+  --comb-op:.07; --comb-mask:radial-gradient(120% 70% at 50% 0%,#000 0%,rgba(0,0,0,.4) 60%,rgba(0,0,0,.25) 100%);
+  --page-glow:radial-gradient(420px 260px at 50% -40px,rgba(242,193,78,.16),transparent 70%); --comb-img:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2728%27%20height%3D%2749%27%20viewBox%3D%270%200%2028%2049%27%3E%3Cpath%20fill%3D%27%23f2c14e%27%20d%3D%27M13.99%209.25l13%207.5v15l-13%207.5L1%2031.75v-15l12.99-7.5zM3%2017.9v12.7l10.99%206.34%2011-6.35V17.9l-11-6.34L3%2017.9zM0%2015l12.98-7.5V0h-2v6.35L0%2012.69v2.3zm0%2018.5L12.98%2041v8h-2v-6.85L0%2035.81v-2.3zM15%200v7.5L27.99%2015H28v-2.31h-.01L17%206.35V0h-2zm0%2049v-8l12.99-7.5H28v2.31h-.01L17%2042.15V49h-2z%27/%3E%3C/svg%3E");
+  --panel:var(--card); --panel2:var(--chip-bg); --gold:#c98a2a;
+  --amd:#f4a070; --nv:#b8e993; --usb:#f2c14e; --lan:#8fb8f0; --ok:var(--ok-ink); --warn:var(--warn-ink);
+}}
+/*end*/
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:16px;line-height:1.55;position:relative;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:var(--page-glow)}
+.comb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:var(--comb-op);-webkit-mask-image:var(--comb-mask);mask-image:var(--comb-mask);
+  background:var(--comb-img) top left/28px 49px repeat}
+.skip{position:absolute;left:-999px;top:8px;background:var(--bar-bg);color:var(--bar-ink);padding:8px 12px;border-radius:8px;z-index:10}
+.skip:focus{left:8px}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:16px;position:relative;z-index:1}
+/* header = molasses bookend with gold rule */
+.top{background:var(--bar-bg);border-bottom:2px solid var(--bar-line);position:relative;z-index:1;overflow:hidden}
+.top::before{content:"";position:absolute;inset:0;background:url("honeycomb.svg") top right/300px 300px repeat;opacity:.10;pointer-events:none}
+.top .wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding-block:28px 26px}
+.badge{width:96px;height:96px;border-radius:50%;box-shadow:0 0 0 2px #c98a2a,0 4px 18px rgba(0,0,0,.45);flex:none;object-fit:cover}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--bar-mute)}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(32px,5.6vw,56px);line-height:1.04;margin:6px 0 8px;color:var(--bar-ink);text-wrap:balance}
+.sub{color:var(--bar-mute);max-width:64ch;margin:0}
+main{display:flex;flex-direction:column;gap:56px;padding-block:40px 64px}
+h2{font-family:var(--display);font-weight:400;font-size:clamp(26px,3.4vw,34px);line-height:1.1;margin:0 0 6px;color:var(--ink);text-wrap:balance}
+.lede{color:var(--mute);margin:0 0 22px;max-width:68ch}
+.num{font-variant-numeric:tabular-nums}
+section{animation:rise .34s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.method{font-family:var(--mono);font-size:12.5px;line-height:1.55;color:var(--ink);background:var(--chip-bg);border-left:2px solid #c98a2a;border-radius:4px 10px 10px 4px;padding:10px 14px;margin:0}
+/* wiring */
+.rig{display:grid;grid-template-columns:1fr minmax(120px,190px) 1fr;align-items:stretch;gap:0}
+.box{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.box.head{border-top:3px solid #c98a2a}
+.boxhead{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
+.bh{display:flex;flex-direction:column;gap:10px;min-width:0}
+.polaroid{flex:none;margin:2px 4px 6px 0;width:108px;background:#fff;padding:6px 6px 22px;border-radius:2px;box-shadow:0 6px 16px rgba(31,21,11,.28),0 0 0 1px rgba(31,21,11,.08);transform:rotate(2.2deg)}
+.polaroid img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover}
+.role{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.box h3{font-family:var(--display);font-weight:400;font-size:30px;line-height:1.05;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:var(--mono);font-size:11.5px;padding:3px 9px;border-radius:999px;background:var(--chip-bg);color:var(--chip-ink);border:1px solid var(--line);white-space:nowrap}
+.spec{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:14px}
+.spec li{display:flex;justify-content:space-between;gap:12px;border-top:1px dashed var(--line);padding-top:4px}
+.spec li span:first-child{color:var(--mute)}
+.spec li span:last-child{text-align:right;font-family:var(--mono);font-size:12.5px}
+.link{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0 10px;text-align:center}
+.wire{width:100%;height:10px;border-radius:5px;background:var(--track);position:relative;overflow:hidden}
+.wire i{position:absolute;top:0;bottom:0;width:30px;border-radius:5px;background:#c98a2a;left:-34px;animation:flow 1.8s linear 4 both}
+.wire i:nth-child(2){animation-delay:-.6s}.wire i:nth-child(3){animation-delay:-1.2s}
+@keyframes flow{from{left:-34px}to{left:100%}}
+.lab{font-family:var(--mono);font-size:12px;line-height:1.35}.lab b{display:block;font-size:13.5px}.lab span{color:var(--mute)}
+.modelbar{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between;box-shadow:var(--shadow)}
+.modelbar strong{font-family:var(--display);font-weight:400;font-size:22px}
+.modelbar .m{font-family:var(--mono);font-size:12px;color:var(--mute)}
+.flags{margin:14px 0 0;display:grid;gap:6px;font-family:var(--mono);font-size:12px;color:var(--mute)}
+.flags code{color:var(--ink);background:var(--chip-bg);padding:2px 7px;border-radius:6px;white-space:normal;word-break:break-word}
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-top:3px solid #c98a2a;border-radius:12px;padding:14px 16px;box-shadow:var(--shadow);min-width:0}
+.tile .v{font-family:var(--display);font-size:clamp(34px,4.6vw,48px);line-height:1;color:var(--accent)}
+.tile .v small{font-family:var(--f-ui);font-size:.34em;color:var(--mute);font-weight:500;margin-left:5px}
+.tile .k{color:var(--mute);font-size:13.5px;margin-top:8px}
+.tile .k b{color:var(--ink);font-weight:600}
+/* charts */
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;color:var(--ink);margin:0 0 14px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);min-width:0}
+.chart h3{margin:0 0 2px;font-family:var(--display);font-weight:400;font-size:24px}
+.chart p.u{margin:0 0 14px;color:var(--mute);font-size:13px}
+.row{display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center;margin-bottom:12px}
+.row .t{font-family:var(--mono);font-size:11px;color:var(--mute);line-height:1.3}
+.bars{display:grid;gap:2px;padding-right:74px}
+.bar{height:15px;position:relative;min-width:3px}
+.bar .fill{position:absolute;inset:0;background:var(--c);border-radius:0 4px 4px 0;transform-origin:left center;animation:grow .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.bar em{position:absolute;left:calc(100% + 7px);top:50%;transform:translateY(-50%);font-style:normal;font-family:var(--mono);font-size:11.5px;white-space:nowrap;color:var(--ink)}
+.bar em b{font-weight:700;margin-right:4px}
+.callout{margin-top:10px;font-size:13px;color:var(--ink);background:var(--chip-bg);border-radius:8px;padding:9px 11px}
+details.tbl{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px}
+details.tbl summary{cursor:pointer;font-family:var(--mono);font-size:12.5px;color:var(--ink);min-height:28px;display:flex;align-items:center}
+.tscroll{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:6px 10px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:600;font-family:var(--mono);font-size:11.5px}
+td{font-family:var(--mono);font-size:12px}
+/* temps */
+.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 12px;box-shadow:var(--shadow);min-width:0}
+.panel h3{margin:0 0 4px;font-family:var(--display);font-weight:400;font-size:22px;display:flex;align-items:center;gap:8px}
+.panel h3 i{width:12px;height:12px;border-radius:3px;display:inline-block;background:var(--c)}
+.panel svg{width:100%;height:auto;display:block}
+.panel svg text{font-family:var(--f-mono);font-size:10.5px;fill:var(--mute)}
+.panel svg .lbl{fill:var(--ink);font-weight:700}
+.panel svg .grid{stroke:var(--line);stroke-width:1}
+.panel svg .stop{stroke:var(--hot);stroke-width:1.5;stroke-dasharray:5 4}
+.panel svg .stoplbl{fill:var(--hot);font-weight:700}
+.panel svg .l1{stroke:var(--ink);stroke-width:2;fill:none;stroke-linejoin:round}
+.panel svg .l2{stroke:var(--mute);stroke-width:2;fill:none;stroke-dasharray:6 4;stroke-linejoin:round}
+.pk{margin:6px 0 0;font-family:var(--mono);font-size:12px;color:var(--ink);display:flex;flex-wrap:wrap;gap:4px 16px}
+.ok{color:var(--ok-ink);background:var(--ok-bg);padding:1px 8px;border-radius:999px}
+/* room */
+.room{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.mem{height:16px;background:var(--track);border-radius:4px;overflow:hidden;display:flex;margin:8px 0 4px}
+.mem span{background:var(--c);display:block;height:100%}
+.mrow{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;font-family:var(--mono);font-size:12px;margin-top:12px}
+.freebig{font-family:var(--display);font-size:34px;line-height:1;color:var(--accent)}
+.freebig small{font-family:var(--f-ui);font-size:14px;color:var(--mute);margin-left:5px}
+.kv{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px;font-size:13.5px}
+.kv li{display:flex;justify-content:space-between;gap:10px}.kv li span:first-child{color:var(--mute)}.kv li span:last-child{font-family:var(--mono);font-size:12.5px;text-align:right}
+/* ladder */
+.ladder{display:grid;gap:10px}
+.rung{display:grid;grid-template-columns:170px 1fr;gap:14px;align-items:center}
+.rung .who{font-family:var(--display);font-size:19px;line-height:1.15}.rung .who small{display:block;font-family:var(--mono);font-size:11px;color:var(--mute)}
+.cap{position:relative;height:36px;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.cap .fill{position:absolute;inset:0 auto 0 0;background:rgba(201,138,42,.18);border-right:2px solid #c98a2a}
+.rung.now .cap{border-color:#c98a2a}.rung.now .fill{background:rgba(201,138,42,.34)}
+.cap .tag{position:absolute;top:50%;transform:translateY(-50%);left:10px;font-family:var(--mono);font-size:11.5px;color:var(--ink);white-space:nowrap}
+.models{position:relative;margin-left:184px;margin-top:6px}
+.mk{position:absolute;top:0;bottom:0;border-left:2px dashed var(--mute)}
+.mk span{position:absolute;left:6px;font-family:var(--mono);font-size:11px;white-space:nowrap;color:var(--ink);line-height:1.3}
+.mk span.lft{left:auto;right:8px;text-align:right}
+.mk.big{border-color:var(--s1);border-left-style:solid}.mk.big span{font-weight:700}
+.footnote{font-size:13px;color:var(--mute);max-width:90ch}
+.tl{list-style:none;margin:0;padding:0;border-left:2px solid var(--line);margin-left:6px}
+.tl li{position:relative;padding:0 0 14px 22px;font-size:14.5px}
+.tl li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid #c98a2a}
+.tl time{font-family:var(--mono);font-size:12px;color:var(--mute);display:block}
+footer{border-top:1px solid var(--line);background:transparent;position:relative;z-index:1}
+footer .wrap{padding-block:18px 40px;font-family:var(--mono);font-size:11.5px;line-height:1.7;color:var(--mute);overflow-wrap:anywhere}
+/* lane-visual overrides (widget CSS is appended after this block, so use higher specificity) */
+body .crowd-box{box-shadow:var(--shadow);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+body .crowd-lane{background:var(--track)}
+body .crowd-lane i{background:#c98a2a;box-shadow:0 0 8px rgba(201,138,42,.7);animation-iteration-count:8}
+body .crowd-big{font-weight:400;color:var(--accent)}
+body .crowd-seg button{min-width:44px;min-height:36px}
+body .crowd-seg button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+body .crowd-seg button:disabled{color:var(--mute);opacity:.6}
+body .crowd-note{color:var(--ink)}
+@media (max-width:900px){
+  .rig{grid-template-columns:1fr}
+  .link{flex-direction:row;padding:14px 0}
+  .wire{width:10px;height:48px}
+  .wire i{width:100%;height:18px;left:0;animation-name:flowv}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .charts,.panels,.room{grid-template-columns:1fr}
+}
+@keyframes flowv{from{top:-20px}to{top:100%}}
+@media (max-width:520px){
+  .badge{width:72px;height:72px}
+  .rung{grid-template-columns:1fr;gap:4px}
+  .models{margin-left:0;height:auto!important;display:grid;gap:4px}
+  .mk{position:static;border-left:3px solid var(--mute);padding-left:8px}.mk.big{border-left-color:var(--s1)}
+  .mk span,.mk span.lft{position:static;display:block;text-align:left;white-space:normal}
+  .row{grid-template-columns:1fr;gap:4px}
+  .tile .v{font-size:34px}
+}
+@media (prefers-reduced-motion:reduce){
+  section,.bar .fill,.wire i{animation:none!important}
+  .wire i{left:40%}
+  body .crowd-lane i{animation:none!important;left:40%}
+}
+
+/* ---- lane visual (crowd-) ---- */
+.crowd-box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:18px;align-items:center}
+.crowd-lanes{display:grid;gap:4px;min-width:0}
+.crowd-lane{height:5px;border-radius:3px;background:rgba(255,209,102,.12);position:relative;overflow:hidden;transition:opacity .4s}
+.crowd-lane i{position:absolute;top:0;bottom:0;width:18px;border-radius:3px;background:var(--accent);box-shadow:0 0 8px var(--accent);left:-20px;animation:crowdflow linear infinite}
+@keyframes crowdflow{from{left:-20px}to{left:100%}}
+.crowd-meter{text-align:center}
+.crowd-big{font-family:var(--display);font-weight:700;font-size:56px;line-height:1;color:var(--accent)}
+.crowd-big small{font-size:16px;color:var(--mute);font-weight:500;margin-left:4px}
+.crowd-cap{font-family:var(--mono);font-size:11px;color:var(--mute);margin-top:6px}
+.crowd-each{font-family:var(--mono);font-size:12px;color:var(--ink);margin-top:10px}
+.crowd-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-top:12px}
+.crowd-seg button{background:none;border:0;color:var(--mute);font:600 12px var(--mono);padding:6px 12px;cursor:pointer}
+.crowd-seg button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+.crowd-seg button:disabled{cursor:not-allowed;opacity:.4;text-decoration:line-through}
+.crowd-note{font-family:var(--mono);font-size:11px;color:var(--mute);margin-top:10px;line-height:1.4}
+@media (max-width:900px){.crowd-box{grid-template-columns:1fr}}
+@media (max-width:520px){.crowd-big{font-size:44px}}
+@media (prefers-reduced-motion:reduce){.crowd-lane i{animation:none;left:40%}}
+</style></head>
+<body>
+<a class="skip" href="#results">Skip to results</a>
+<div class="comb" aria-hidden="true"></div>
+<header class="top"><div class="wrap">
+  <img class="badge" src="bee.png" alt="Hive AI bee badge">
+  <div style="min-width:0;flex:1">
+    <div class="eyebrow">Hive Benchmarks · Nov 29, 2026</div>
+    <h1>DeepSeek-V4-Flash-0731, 4-bit, as one model across two boxes</h1>
+    <p class="sub">A 155.1 GB 4-bit model (unsloth UD-Q4_K_XL, 5 files) that fits on neither box alone, split across two AMD Strix Halo machines joined by one USB4 cable. 3 speed sweeps: plain, with the DSpark speculative-decoding helper, and with the AMD playbook&#x27;s 4096-token batches.</p>
+  </div></div></header>
+<main class="wrap" id="results">
+<section aria-label="Cluster wiring">
+    <div class="rig">
+      <article class="box head">
+        <div class="boxhead"><div class="bh">
+        <div class="role">Head · runs the server and the helper</div>
+        <h3>ASUS ROG Flow Z13</h3>
+        <div class="chips"><span class="chip">AMD Ryzen AI Max+ 395</span><span class="chip">Radeon 8060S · ROCm</span><span class="chip">x86</span></div></div></div>
+        <ul class="spec"><li><span>Machine</span><span>ROG Flow Z13 GZ302EA</span></li><li><span>Memory</span><span>128 GB unified</span></li><li><span>OS</span><span>Windows 11</span></li><li><span>Engine</span><span>llama.cpp ROCm b1390 (Lemonade SDK build)</span></li><li><span>Also runs</span><span>DSpark helper (run B)</span></li></ul></article>
+      <div class="link" aria-label="USB4 cable"><div class="wire"><i></i><i></i><i></i></div>
+        <div class="lab"><b>USB4 cable</b><span>direct, no switch · llama.cpp RPC</span></div></div>
+      <article class="box ">
+        <div class="boxhead"><div class="bh">
+        <div class="role">Worker · holds its share of the model</div>
+        <h3>Corsair AI Workstation</h3>
+        <div class="chips"><span class="chip">AMD Ryzen AI Max+ 395</span><span class="chip">Radeon 8060S · ROCm</span><span class="chip">x86</span></div></div><figure class="polaroid"><img src="corsa-front.jpg" width="900" height="1200" loading="lazy" alt="Corsa, a Corsair AI Workstation, front view"></figure></div>
+        <ul class="spec"><li><span>Machine</span><span>Corsair AI Workstation</span></li><li><span>Memory</span><span>128 GB unified</span></li><li><span>OS</span><span>Ubuntu</span></li><li><span>Engine</span><span>llama.cpp ROCm b1390 (Lemonade SDK build)</span></li></ul></article>
+    </div>
+    <div class="modelbar"><strong>DeepSeek-V4-Flash-0731 · unsloth UD-Q4_K_XL GGUF</strong>
+      <span class="m num">155.1 GB in 5 files · DSpark helper Q8_0 10.9 GB · split 47/53 (A) → 50/50 (B) → 47/53 (C)</span></div>
+    <div class="flags"><div>Both runs: <code>-c 32768 --parallel 1 -fa on -ngl 999 -lm none --cache-ram 0</code></div>
+      <div>Run A (Plain): split 47/53</div><div>Run B (With DSpark): split 50/50 · <code>-md dspark-DeepSeek-V4-Flash-0731-Q8_0.gguf --spec-type draft-dspark --spec-draft-n-max 3 -ngld 99 -devd ROCm0</code></div><div>Run C (AMD playbook batches (4096)): split 47/53 · <code>-b 4096 -ub 4096</code></div></div>
+  </section>
+<section aria-label="Headline numbers">
+    <div class="tiles">
+      <div class="tile"><div class="v num">14.3<small>tok/s</small></div><div class="k"><b>Answer speed, plain.</b> No history, 128-token answer.</div></div>
+      <div class="tile"><div class="v num">18.4<small>tok/s</small></div><div class="k"><b>Answer speed, with DSpark.</b> Same test, same boxes.</div></div>
+      <div class="tile"><div class="v num">+29%</div><div class="k"><b>Answer-speed change</b> from plain to with DSpark, no history.</div></div>
+      <div class="tile"><div class="v num">223.9<small>tok/s</small></div><div class="k"><b>Prompt reading, with DSpark.</b> 512-token prompt, no history · plain: 227.8.</div></div>
+    </div>
+  </section>
+
+  <section aria-label="Conversations at once" id="crowd">
+  <h2 id="crowd-title">What 32 at once looks like</h2>
+  <p class="lede" id="crowd-lede"></p>
+  <div class="crowd-box">
+    <div class="crowd-lanes" id="crowd-lanes" aria-hidden="true"></div>
+    <div class="crowd-meter">
+      <div class="crowd-big num" id="crowd-total">0<small>tok/s</small></div>
+      <div class="crowd-cap" id="crowd-cap"></div>
+      <div class="crowd-each" id="crowd-each"></div>
+      <div class="crowd-seg" id="crowd-seg" role="group" aria-label="Conversations at once"></div>
+      <div class="crowd-note" id="crowd-note" hidden></div>
+    </div>
+  </div>
+</section>
+
+<section aria-label="Comparison charts">
+    <h2>Plain vs. with DSpark vs. with 4096-token batches: same two boxes, same test</h2>
+    <p class="lede">llama-benchy 0.4.0: a 512-token prompt, a 128-token answer, with no history and with 4,096 and 16,384 tokens of history already in the conversation. Each test runs 3 times; the bars show the median.</p>
+    <div class="legend" aria-label="Legend"><span><i style="background:var(--s0)"></i>A · Plain · split 47/53</span><span><i style="background:var(--s1)"></i>B · With DSpark · split 50/50</span><span><i style="background:var(--s2)"></i>C · AMD playbook batches (4096) · split 47/53</span></div>
+    <div class="charts"><div class="chart"><h3>Prompt reading</h3><p class="u">tokens per second · higher is better</p><div class="row"><div class="t">512 prompt<br>no history</div><div class="bars"><div class="bar" style="width:65.3%;--c:var(--s0)" title="Plain: 227.8, range 225.2 to 229.1"><span class="fill"></span><em class="num"><b>A</b>227.8</em></div><div class="bar" style="width:64.2%;--c:var(--s1)" title="With DSpark: 223.9, range 221.4 to 226.2"><span class="fill"></span><em class="num"><b>B</b>223.9</em></div><div class="bar" style="width:65.1%;--c:var(--s2)" title="AMD playbook batches (4096): 227.2, range 225.2 to 228.0"><span class="fill"></span><em class="num"><b>C</b>227.2</em></div></div></div><div class="row"><div class="t">512 prompt<br>+4,096 history</div><div class="bars"><div class="bar" style="width:100.0%;--c:var(--s0)" title="Plain: 348.8, range 348.3 to 351.7"><span class="fill"></span><em class="num"><b>A</b>348.8</em></div><div class="bar" style="width:65.1%;--c:var(--s1)" title="With DSpark: 227.2, range 224.8 to 228.2"><span class="fill"></span><em class="num"><b>B</b>227.2</em></div><div class="bar" style="width:48.6%;--c:var(--s2)" title="AMD playbook batches (4096): 169.5, range 168.3 to 169.7"><span class="fill"></span><em class="num"><b>C</b>169.5</em></div></div></div><div class="row"><div class="t">512 prompt<br>+16,384 history</div><div class="bars"><div class="bar" style="width:100.0%;--c:var(--s0)" title="Plain: 348.7, range 347.8 to 349.3"><span class="fill"></span><em class="num"><b>A</b>348.7</em></div><div class="bar" style="width:57.4%;--c:var(--s1)" title="With DSpark: 200.4, range 200.1 to 200.6"><span class="fill"></span><em class="num"><b>B</b>200.4</em></div><div class="bar" style="width:55.8%;--c:var(--s2)" title="AMD playbook batches (4096): 194.5, range 193.7 to 194.6"><span class="fill"></span><em class="num"><b>C</b>194.5</em></div></div></div><div class="callout">With DSpark vs plain: −2% · −35% · −43% (at no history, +4,096 history, +16,384 history) | AMD playbook batches (4096) vs plain: 0% · −51% · −44% (at no history, +4,096 history, +16,384 history). Run B also moved the split (47/53 to 50/50). Run C changed only the batch size.</div></div><div class="chart"><h3>Answer speed</h3><p class="u">tokens per second · higher is better</p><div class="row"><div class="t">512 prompt<br>no history</div><div class="bars"><div class="bar" style="width:73.6%;--c:var(--s0)" title="Plain: 14.3, range 14.3 to 14.3"><span class="fill"></span><em class="num"><b>A</b>14.3</em></div><div class="bar" style="width:95.0%;--c:var(--s1)" title="With DSpark: 18.4, range 18.1 to 22.3"><span class="fill"></span><em class="num"><b>B</b>18.4</em></div><div class="bar" style="width:72.5%;--c:var(--s2)" title="AMD playbook batches (4096): 14.1, range 14.1 to 14.1"><span class="fill"></span><em class="num"><b>C</b>14.1</em></div></div></div><div class="row"><div class="t">512 prompt<br>+4,096 history</div><div class="bars"><div class="bar" style="width:72.1%;--c:var(--s0)" title="Plain: 14.0, range 14.0 to 14.0"><span class="fill"></span><em class="num"><b>A</b>14.0</em></div><div class="bar" style="width:100.0%;--c:var(--s1)" title="With DSpark: 19.4, range 18.5 to 21.3"><span class="fill"></span><em class="num"><b>B</b>19.4</em></div><div class="bar" style="width:65.8%;--c:var(--s2)" title="AMD playbook batches (4096): 12.8, range 12.7 to 12.8"><span class="fill"></span><em class="num"><b>C</b>12.8</em></div></div></div><div class="row"><div class="t">512 prompt<br>+16,384 history</div><div class="bars"><div class="bar" style="width:69.4%;--c:var(--s0)" title="Plain: 13.5, range 13.4 to 13.5"><span class="fill"></span><em class="num"><b>A</b>13.5</em></div><div class="bar" style="width:94.6%;--c:var(--s1)" title="With DSpark: 18.4, range 15.6 to 18.9"><span class="fill"></span><em class="num"><b>B</b>18.4</em></div><div class="bar" style="width:63.5%;--c:var(--s2)" title="AMD playbook batches (4096): 12.3, range 12.3 to 12.3"><span class="fill"></span><em class="num"><b>C</b>12.3</em></div></div></div><div class="callout">With DSpark vs plain: +29% · +39% · +36% (at no history, +4,096 history, +16,384 history) | AMD playbook batches (4096) vs plain: −1% · −9% · −8% (at no history, +4,096 history, +16,384 history). Median of 3 runs.</div></div><div class="chart"><h3>Wait for the first word</h3><p class="u">seconds · lower is better</p><div class="row"><div class="t">512 prompt<br>no history</div><div class="bars"><div class="bar" style="width:2.6%;--c:var(--s0)" title="Plain: 2.2 s, range 2.2 to 2.3"><span class="fill"></span><em class="num"><b>A</b>2.2 s</em></div><div class="bar" style="width:2.6%;--c:var(--s1)" title="With DSpark: 2.3 s, range 2.3 to 2.3"><span class="fill"></span><em class="num"><b>B</b>2.3 s</em></div><div class="bar" style="width:2.6%;--c:var(--s2)" title="AMD playbook batches (4096): 2.3 s, range 2.2 to 2.3"><span class="fill"></span><em class="num"><b>C</b>2.3 s</em></div></div></div><div class="row"><div class="t">512 prompt<br>+4,096 history</div><div class="bars"><div class="bar" style="width:15.2%;--c:var(--s0)" title="Plain: 13.2 s, range 13.1 to 13.2"><span class="fill"></span><em class="num"><b>A</b>13.2 s</em></div><div class="bar" style="width:23.3%;--c:var(--s1)" title="With DSpark: 20.3 s, range 20.2 to 20.5"><span class="fill"></span><em class="num"><b>B</b>20.3 s</em></div><div class="bar" style="width:31.3%;--c:var(--s2)" title="AMD playbook batches (4096): 27.2 s, range 27.2 to 27.4"><span class="fill"></span><em class="num"><b>C</b>27.2 s</em></div></div></div><div class="row"><div class="t">512 prompt<br>+16,384 history</div><div class="bars"><div class="bar" style="width:55.8%;--c:var(--s0)" title="Plain: 48.5 s, range 48.4 to 48.6"><span class="fill"></span><em class="num"><b>A</b>48.5 s</em></div><div class="bar" style="width:97.1%;--c:var(--s1)" title="With DSpark: 84.3 s, range 84.2 to 84.4"><span class="fill"></span><em class="num"><b>B</b>84.3 s</em></div><div class="bar" style="width:100.0%;--c:var(--s2)" title="AMD playbook batches (4096): 86.9 s, range 86.8 to 87.2"><span class="fill"></span><em class="num"><b>C</b>86.9 s</em></div></div></div><div class="callout">With DSpark vs plain: +2% · +54% · +74% (at no history, +4,096 history, +16,384 history) | AMD playbook batches (4096) vs plain: 0% · +106% · +79% (at no history, +4,096 history, +16,384 history). Longer history means a longer prompt to read first.</div></div></div>
+    <details class="tbl"><summary>Table view: every number, median (lowest–highest of 3)</summary><div class="tscroll"><table><thead><tr><th>Test</th><th>A · Plain</th><th>B · With DSpark</th><th>C · AMD playbook batches (4096)</th></tr></thead><tbody><tr><td>no history · Prompt reading tok/s</td><td class="num">227.84 (225.22–229.10)</td><td class="num">223.87 (221.45–226.21)</td><td class="num">227.22 (225.22–228.03)</td></tr><tr><td>no history · Answer speed tok/s</td><td class="num">14.28 (14.26–14.31)</td><td class="num">18.44 (18.06–22.32)</td><td class="num">14.08 (14.07–14.10)</td></tr><tr><td>no history · First-word wait s</td><td class="num">2.25 (2.24–2.27)</td><td class="num">2.29 (2.26–2.31)</td><td class="num">2.25 (2.25–2.27)</td></tr><tr><td>+4,096 history · Prompt reading tok/s</td><td class="num">348.79 (348.28–351.75)</td><td class="num">227.19 (224.76–228.16)</td><td class="num">169.46 (168.27–169.68)</td></tr><tr><td>+4,096 history · Answer speed tok/s</td><td class="num">14.00 (13.99–14.01)</td><td class="num">19.40 (18.53–21.25)</td><td class="num">12.76 (12.74–12.77)</td></tr><tr><td>+4,096 history · First-word wait s</td><td class="num">13.21 (13.10–13.23)</td><td class="num">20.28 (20.20–20.50)</td><td class="num">27.19 (27.16–27.38)</td></tr><tr><td>+16,384 history · Prompt reading tok/s</td><td class="num">348.68 (347.83–349.29)</td><td class="num">200.37 (200.11–200.63)</td><td class="num">194.46 (193.71–194.60)</td></tr><tr><td>+16,384 history · Answer speed tok/s</td><td class="num">13.46 (13.43–13.50)</td><td class="num">18.36 (15.60–18.95)</td><td class="num">12.33 (12.32–12.33)</td></tr><tr><td>+16,384 history · First-word wait s</td><td class="num">48.46 (48.37–48.58)</td><td class="num">84.33 (84.21–84.44)</td><td class="num">86.89 (86.82–87.22)</td></tr></tbody></table></div></details>
+  </section>
+<section aria-label="Batch size finding">
+    <h2>A finding: bigger batches did not help</h2>
+    <p class="lede">The AMD playbook suggests <code>-b 4096 -ub 4096</code>. Run C used exactly run A's setup with only that changed (no DSpark, split 47/53), so the difference is the batch size alone.</p>
+    <div class="callout" style="max-width:90ch"><b>Run C vs run A.</b> Prompt reading: 0% at no history, −51% at +4,096 history, −44% at +16,384 history. Answer speed: −1% at no history, −9% at +4,096 history, −8% at +16,384 history. Wait for the first word: 0% at no history, +106% at +4,096 history, +79% at +16,384 history. On this two-box RPC pool the larger batches made things slower, so the default batch size (run A) was the better setting. This is a finding, not a headline: DSpark (run B) is still the fastest at answering.</div>
+  </section>
+<section aria-label="Temperatures">
+    <h2>Temperatures, logged the whole run</h2>
+    <p class="lede">Each box ran its own logger with a 203 °F cutoff that stops the work on its own. The hottest reading in any run was 163 °F, 40 °F under the line. Solid line = Corsair AI Workstation chip, dashed = ASUS ROG Flow Z13 hottest sensor.</p>
+    <div class="panels"><div class="panel"><h3><i style="--c:var(--s0)"></i>Run A · Plain</h3><svg viewBox="0 0 560 230" role="img" aria-label="Temperature over run A: Corsair AI Workstation chip peaked 163 °F, ASUS ROG Flow Z13 hottest sensor peaked 153 °F, stop line 203 °F">
+          <line class="grid" x1="40" x2="442" y1="200.0" y2="200.0"/><text x="34" y="203.5" text-anchor="end">100</text><line class="grid" x1="40" x2="442" y1="157.7" y2="157.7"/><text x="34" y="161.2" text-anchor="end">125</text><line class="grid" x1="40" x2="442" y1="115.5" y2="115.5"/><text x="34" y="119.0" text-anchor="end">150</text><line class="grid" x1="40" x2="442" y1="73.2" y2="73.2"/><text x="34" y="76.7" text-anchor="end">175</text><line class="grid" x1="40" x2="442" y1="30.9" y2="30.9"/><text x="34" y="34.4" text-anchor="end">200</text><line class="stop" x1="40" x2="442" y1="25.8" y2="25.8"/><text class="stoplbl" x="448" y="29.3">203 °F stop</text>
+          <path class="l1" d="M48.7,162.8 L70.4,142.5 L92.2,147.6 L115.0,151.0 L136.7,147.6 L158.4,139.1 L180.2,127.3 L201.9,105.3 L223.6,96.9 L246.4,132.4 L268.2,101.9 L289.9,96.9 L311.6,139.1 L333.4,100.2 L355.1,93.5 L377.9,142.5 L399.6,96.9 L421.4,93.5"/><path class="l2" d="M61.7,110.4 L84.5,110.4 L107.4,110.4 L130.2,110.4 L154.1,110.4 L176.9,110.4 L199.7,110.4 L223.6,110.4 L246.4,110.4 L269.2,110.4 L292.1,110.4 L316.0,110.4 L338.8,110.4 L361.6,110.4 L384.4,110.4 L408.3,110.4 L431.1,110.4"/>
+          <text class="lbl" x="448" y="97.0">Corsair chip</text>
+          <text class="lbl" x="448" y="113.9">ASUS hottest</text><text x="40.0" y="220" text-anchor="middle">0 min</text><text x="105.2" y="220" text-anchor="middle">1 min</text><text x="170.4" y="220" text-anchor="middle">2 min</text><text x="235.6" y="220" text-anchor="middle">3 min</text><text x="300.8" y="220" text-anchor="middle">4 min</text><text x="365.9" y="220" text-anchor="middle">5 min</text><text x="431.1" y="220" text-anchor="middle">6 min</text></svg>
+          <div class="pk num"><span>Corsair AI Workstation chip peak <b>163 °F</b></span><span>board <b>161 °F</b></span><span>drive <b>113 °F</b></span><span>ASUS ROG Flow Z13 hottest sensor <b>153–153 °F</b></span></div></div><div class="panel"><h3><i style="--c:var(--s1)"></i>Run B · With DSpark</h3><svg viewBox="0 0 560 230" role="img" aria-label="Temperature over run B: Corsair AI Workstation chip peaked 158 °F, ASUS ROG Flow Z13 hottest sensor peaked 153 °F, stop line 203 °F">
+          <line class="grid" x1="40" x2="442" y1="200.0" y2="200.0"/><text x="34" y="203.5" text-anchor="end">100</text><line class="grid" x1="40" x2="442" y1="157.7" y2="157.7"/><text x="34" y="161.2" text-anchor="end">125</text><line class="grid" x1="40" x2="442" y1="115.5" y2="115.5"/><text x="34" y="119.0" text-anchor="end">150</text><line class="grid" x1="40" x2="442" y1="73.2" y2="73.2"/><text x="34" y="76.7" text-anchor="end">175</text><line class="grid" x1="40" x2="442" y1="30.9" y2="30.9"/><text x="34" y="34.4" text-anchor="end">200</text><line class="stop" x1="40" x2="442" y1="25.8" y2="25.8"/><text class="stoplbl" x="448" y="29.3">203 °F stop</text>
+          <path class="l1" d="M43.1,161.1 L58.8,132.4 L74.4,132.4 L90.1,142.5 L105.7,127.3 L122.1,132.4 L137.8,123.9 L153.4,112.1 L169.0,112.1 L184.7,108.7 L200.3,108.7 L216.8,112.1 L232.4,108.7 L248.0,108.7 L263.7,101.9 L279.3,108.7 L295.0,112.1 L311.4,101.9 L327.0,101.9 L342.7,108.7 L358.3,101.9 L374.0,108.7 L389.6,112.1 L406.0,101.9 L421.7,105.3 L437.3,101.9"/><path class="l2" d="M40.0,110.4 L56.4,110.4 L72.8,110.4 L89.3,110.4 L106.5,110.4 L122.9,110.4 L139.3,110.4 L155.8,110.4 L172.2,110.4 L189.4,110.4 L205.8,110.4 L222.2,110.4 L238.7,110.4 L255.1,110.4 L272.3,110.4 L288.7,110.4 L305.1,110.4 L321.6,110.4 L338.0,110.4 L355.2,110.4 L371.6,110.4 L388.0,110.4 L404.5,110.4 L420.9,110.4 L438.1,110.4"/>
+          <text class="lbl" x="448" y="102.7">Corsair chip</text>
+          <text class="lbl" x="448" y="116.7">ASUS hottest</text><text x="40.0" y="220" text-anchor="middle">0 min</text><text x="133.9" y="220" text-anchor="middle">2 min</text><text x="227.7" y="220" text-anchor="middle">4 min</text><text x="321.6" y="220" text-anchor="middle">6 min</text><text x="415.4" y="220" text-anchor="middle">8 min</text></svg>
+          <div class="pk num"><span>Corsair AI Workstation chip peak <b>158 °F</b></span><span>board <b>158 °F</b></span><span>drive <b>104 °F</b></span><span>ASUS ROG Flow Z13 hottest sensor <b>153–153 °F</b></span></div></div><div class="panel"><h3><i style="--c:var(--s2)"></i>Run C · AMD playbook batches (4096)</h3><svg viewBox="0 0 560 230" role="img" aria-label="Temperature over run C: Corsair AI Workstation chip peaked 163 °F, ASUS ROG Flow Z13 hottest sensor not logged, stop line 203 °F">
+          <line class="grid" x1="40" x2="442" y1="200.0" y2="200.0"/><text x="34" y="203.5" text-anchor="end">100</text><line class="grid" x1="40" x2="442" y1="157.7" y2="157.7"/><text x="34" y="161.2" text-anchor="end">125</text><line class="grid" x1="40" x2="442" y1="115.5" y2="115.5"/><text x="34" y="119.0" text-anchor="end">150</text><line class="grid" x1="40" x2="442" y1="73.2" y2="73.2"/><text x="34" y="76.7" text-anchor="end">175</text><line class="grid" x1="40" x2="442" y1="30.9" y2="30.9"/><text x="34" y="34.4" text-anchor="end">200</text><line class="stop" x1="40" x2="442" y1="25.8" y2="25.8"/><text class="stoplbl" x="448" y="29.3">203 °F stop</text>
+          <path class="l1" d="M40.7,135.7 L54.3,142.5 L68.0,127.3 L81.6,105.3 L95.3,123.9 L109.6,112.1 L123.3,120.5 L136.9,108.7 L150.6,117.1 L164.2,115.5 L177.9,108.7 L192.2,96.9 L205.9,101.9 L219.5,100.2 L233.2,115.5 L246.8,101.9 L260.5,93.5 L274.8,105.3 L288.4,96.9 L302.1,115.5 L315.7,101.9 L329.4,93.5 L343.7,105.3 L357.4,93.5 L371.0,112.1 L384.7,96.9 L398.3,93.5 L412.0,108.7 L426.3,101.9 L440.0,108.7"/>
+          <text class="lbl" x="448" y="112.2">Corsair chip</text>
+          <text x="40.0" y="220" text-anchor="middle">0 min</text><text x="121.9" y="220" text-anchor="middle">2 min</text><text x="203.8" y="220" text-anchor="middle">4 min</text><text x="285.7" y="220" text-anchor="middle">6 min</text><text x="367.6" y="220" text-anchor="middle">8 min</text></svg>
+          <div class="pk num"><span>Corsair AI Workstation chip peak <b>163 °F</b></span><span>board <b>163 °F</b></span><span>drive <b>105 °F</b></span><span>ASUS ROG Flow Z13 hottest sensor <b>not logged</b></span></div></div></div>
+  </section>
+<section aria-label="Room per box">
+    <h2>Room on each box, measured while the model ran</h2>
+    <p class="lede">Memory is shared between the processor and the graphics chip on these machines. The worker's logger records graphics memory held; the head's logger records system memory left over.</p>
+    <div class="room">
+      <div class="chart"><h3>Corsair AI Workstation <span class="role">worker</span></h3><div class="freebig num">14<small>GB free at the peak</small></div><div class="mrow"><span>A · Plain</span><div><div class="mem" aria-label="graphics memory held"><span style="width:81.2%;--c:var(--s0)"></span></div><span class="num">78 GB of 96 GB held · 18 GB free</span></div></div><div class="mrow"><span>B · With DSpark</span><div><div class="mem" aria-label="graphics memory held"><span style="width:84.4%;--c:var(--s1)"></span></div><span class="num">81 GB of 96 GB held · 15 GB free</span></div></div><div class="mrow"><span>C · AMD playbook batches (4096)</span><div><div class="mem" aria-label="graphics memory held"><span style="width:85.4%;--c:var(--s2)"></span></div><span class="num">82 GB of 96 GB held · 14 GB free</span></div></div></div>
+      <div class="chart"><h3>ASUS ROG Flow Z13 <span class="role">head</span></h3><div class="freebig num">13.8<small>GB free system memory, lowest</small></div><div class="mrow"><span>A · Plain</span><span class="num">lowest free system memory 13.8 GB</span></div><div class="mrow"><span>B · With DSpark</span><span class="num">lowest free system memory 14.4 GB</span></div><div class="mrow"><span>C · AMD playbook batches (4096)</span><span class="num">not logged</span></div>
+        <ul class="kv"><li><span>DSpark helper</span><span>runs on the head's own graphics chip</span></li></ul></div>
+    </div>
+    <p class="footnote">The worker figure is graphics memory held out of its 96 GB device pool. The head's own graphics-memory share was not logged, so only its leftover system memory is shown.</p>
+  </section>
+<section aria-label="Ladder">
+    <h2>Where this sits on the ladder</h2>
+    <p class="lede">Adding a box adds room, not speed. Room decides which models can live here without an API. Bar widths are pooled model memory; the lines are this model's file sizes.</p>
+    <div class="ladder"><div class="rung"><div class="who">1 box<small>one Strix Halo box</small></div><div class="cap"><div class="fill" style="width:32.0%"></div><div class="tag num">~96 GB</div></div></div><div class="rung now"><div class="who">2 boxes<small>this page</small></div><div class="cap"><div class="fill" style="width:64.0%"></div><div class="tag num">~192 GB · you are here</div></div></div></div>
+    <div class="models" style="height:50px" aria-label="Model sizes"><div class="mk big" style="left:51.7%"><span class="lft" style="top:0px">DeepSeek-V4-Flash-0731 4-bit · 155.1 GB</span></div><div class="mk" style="left:55.3%"><span class="" style="top:24px">+ DSpark helper · 166.0 GB</span></div></div>
+    <p class="footnote">The 4-bit file is 155.1 GB, which is 81% of the two-box pool, leaving about 37 GB for working memory across both boxes (26 GB with the DSpark helper loaded). One box's pool is 96 GB, so this model cannot run on a single box.</p>
+  </section>
+<section aria-label="Method and limits"><h2>How it was measured</h2><p class="method">Method and limits: one request at a time (concurrency 1, no crowd test), 3 runs per test, median shown. Run B also moved the model split from 47/53 to 50/50, so the change in prompt reading cannot be pinned on DSpark alone. Run C used run A&#x27;s exact setup with only the batch size changed. DSpark together with 4096-token batches crashed the head at load (a ROCm launch failure), so that combination has no numbers. Single sweep per setup on one day; treat differences under a few percent as noise.</p><p class="footnote" style="margin-top:12px">llama-benchy 0.4.0 · --pp 512 --tg 128 --depth 0 4096 16384 --runs 3 --latency-mode api · concurrency 1 only · llama.cpp ROCm b1390 (Lemonade SDK build) on both boxes.</p></section>
+</main>
+<footer><div class="wrap">llama-benchy 0.4.0 · --pp 512 --tg 128 --depth 0 4096 16384 --runs 3 --latency-mode api · concurrency 1 only · llama.cpp ROCm b1390 (Lemonade SDK build) · numbers are medians of 3 runs.</div></footer>
+<script>
+const HIVE_CROWD = {"label": "measured · one conversation · with DSpark", "start": 1, "levels": [{"n": 1, "total": 18.44, "each": 18.44}, {"n": 8, "measured": false}, {"n": 32, "measured": false}]};
+(function(){
+  const C=HIVE_CROWD, reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const lv=C.levels, maxN=Math.max(...lv.map(l=>l.n)), live=lv.filter(l=>l.measured!==false);
+  const solo=live.find(l=>l.n===1)||live[0];
+  const lanes=document.getElementById("crowd-lanes"), seg=document.getElementById("crowd-seg");
+  const fmt=(v)=>v.toLocaleString("en-US",{minimumFractionDigits:v<100?1:0,maximumFractionDigits:v<100?2:0});
+  document.getElementById("crowd-title").textContent=`What ${maxN} at once looks like`;
+  document.getElementById("crowd-lede").textContent= live.length>1
+    ? "Each lane is one conversation. One copy of the model serves every lane, batched into the same pass through the hardware. Switch the count to see the trade: more lanes, more total output, a little less for each."
+    : `Each lane is one conversation, and the token dots move at this rig's measured speed. This run was measured one conversation at a time, so one lane is lit; the ${lv.filter(l=>l.measured===false).map(l=>l.n).join(" and ")}-at-once crowd test has not been run on this rig yet.`;
+  lanes.innerHTML=Array.from({length:maxN},(_,i)=>`<div class="crowd-lane"><i style="animation-delay:-${(i*0.37)%1.9}s"></i><i style="animation-delay:-${(i*0.37+0.95)%1.9}s"></i></div>`).join("");
+  seg.innerHTML=lv.map(l=>`<button type="button" data-n="${l.n}"${l.measured===false?' disabled title="not measured on this rig yet"':''}>${l.n}</button>`).join("");
+  const miss=lv.filter(l=>l.measured===false).map(l=>l.n);
+  if(miss.length){const n=document.getElementById("crowd-note");n.hidden=false;n.textContent=`${miss.join(" and ")} at once: not measured on this rig yet`;}
+  document.getElementById("crowd-cap").textContent=C.label;
+  let shown=0;
+  function count(el,to){
+    if(reduce){el.innerHTML=fmt(to)+"<small>tok/s</small>";shown=to;return;}
+    const from=shown,t0=performance.now();shown=to;
+    (function step(t){const k=Math.min(1,(t-t0)/900),v=from+(to-from)*(1-Math.pow(1-k,3));
+      el.innerHTML=fmt(v)+"<small>tok/s</small>";if(k<1)requestAnimationFrame(step);})(t0);
+  }
+  /* dot speed: a lane crosses in 0.9 s at 46.5 tok/s (the reference 3090 run); slower rigs cross slower, capped 0.5–6 s */
+  const dur=e=>Math.min(6,Math.max(.5,46.5/e*0.9)).toFixed(2)+"s";
+  function set(n){
+    const L=lv.find(l=>l.n===n);
+    [...lanes.children].forEach((ln,i)=>{ln.style.opacity=i<n?1:.18;
+      ln.querySelectorAll("i").forEach(d=>{d.style.display=i<n?"":"none";d.style.animationDuration=dur(L.each);});});
+    count(document.getElementById("crowd-total"),L.total);
+    document.getElementById("crowd-each").textContent=`${fmt(L.each)} tok/s each`;
+    seg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.n===n)));
+  }
+  seg.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)set(+b.dataset.n);});
+  set(C.start||live[live.length-1].n);
+})();
+</script>
+</body>
+</html>
