@@ -2,6 +2,11 @@
 
 ## ▶ [View the benchmarks (live pages)](https://viriansemail-sys.github.io/hive-cluster-benchmarks/)
 
+- [Gemma 4 E2B 4-bit · one Jetson Orin Nano · 29 tok/s](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-04-gemma-4-e2b-jetson-orin-nano-1-box/)
+- [Qwen 3.5 4B 4-bit · one Jetson Orin Nano · 16 tok/s](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-04-qwen3.5-4b-jetson-orin-nano-1-box/)
+- [LFM2.5 24B-A2B 4-bit · one Jetson AGX Xavier, busy with other work · 20 tok/s](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-04-lfm2.5-24b-a2b-jetson-agx-xavier-busy-1-box/)
+- [LFM2.5 24B-A2B 4-bit · one Jetson AGX Xavier · 33 tok/s](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-04-lfm2.5-24b-a2b-jetson-agx-xavier-1-box/)
+- [Apex-35B 4-bit · one Jetson AGX Xavier · 24 tok/s](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-04-apex-35b-jetson-agx-xavier-1-box/)
 - [Nemotron 3 Nano Omni 8-bit · two RTX 3090s · 167 tok/s](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-04-nemotron-3-nano-omni-8bit-rtx-3090-1-box/)
 - [Qwen3-VL 30B-A3B 4-bit · one Jetson AGX Xavier · 27 tok/s](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-02-qwen3-vl-30b-a3b-jetson-agx-xavier-1-box/)
 - [DeepSeek-V4-Flash-0731 4-bit · one desktop · 7.2 tok/s](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-02-deepseek-v4-flash-0731-q4-dspark-1-box/)
@@ -24,6 +29,11 @@ Local frontier-class models, run as one model across a small home cluster: two A
 
 | Date | Model | Size | Boxes | Answer speed | Page |
 |---|---|---|---|---|---|
+| 2026-12-04 | Gemma 4 E2B · Q4_0 · 1 Jetson Orin Nano Super (8 GB shared memory) | 2.8 GB | 1 | ~29.4 tok/s (27.3 with 16K history) | [open page](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-04-gemma-4-e2b-jetson-orin-nano-1-box/) |
+| 2026-12-04 | Qwen 3.5 4B · Q4_K_M · 1 Jetson Orin Nano Super (8 GB shared memory) | 2.7 GB | 1 | ~16.0 tok/s (14.7 with 16K history) | [open page](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-04-qwen3.5-4b-jetson-orin-nano-1-box/) |
+| 2026-12-04 | LFM2.5 24B-A2B · Q4_K_M · 1 Jetson AGX Xavier (32 GB shared memory), other work left running | 14.5 GB | 1 | ~20.1 tok/s sharing the board (14.7 with 16K history) | [open page](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-04-lfm2.5-24b-a2b-jetson-agx-xavier-busy-1-box/) |
+| 2026-12-04 | LFM2.5 24B-A2B · Q4_K_M · 1 Jetson AGX Xavier (32 GB shared memory) | 14.5 GB | 1 | ~33.0 tok/s (30.3 with 16K history) | [open page](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-04-lfm2.5-24b-a2b-jetson-agx-xavier-1-box/) |
+| 2026-12-04 | Apex-35B V1.0 · Q4_K_M · 1 Jetson AGX Xavier (32 GB shared memory) | 21.7 GB | 1 | ~23.9 tok/s (21.9 with 16K history) | [open page](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-04-apex-35b-jetson-agx-xavier-1-box/) |
 | 2026-12-04 | NVIDIA Nemotron 3 Nano Omni 30B-A3B · Q8_0 · 2 RTX 3090 (48 GB) · full 256k context | 33.6 GB + 1.7 GB | 1 | ~167.3 tok/s (121.7 with 200K history; 4-bit build ~188 at 32k context) | [open page](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-04-nemotron-3-nano-omni-8bit-rtx-3090-1-box/) |
 | 2026-12-02 | Qwen3-VL 30B-A3B Instruct · Q4_K_M · 1 Jetson AGX Xavier (32 GB shared memory) | 18.6 GB + 0.7 GB | 1 | ~27.0 tok/s (23.8 with 4K history) | [open page](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-02-qwen3-vl-30b-a3b-jetson-agx-xavier-1-box/) |
 | 2026-12-02 | DeepSeek-V4-Flash-0731 + DSpark (official drafter) · UD-Q4_K_XL · 2 RTX 3090 + 192 GB memory | 155.1 GB + 10.9 GB | 1 | ~7.2 tok/s (6.8 base) | [open page](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-02-deepseek-v4-flash-0731-q4-dspark-1-box/) |

@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark"><title>35B model on a Jetson AGX Xavier · Hive Benchmarks</title>
+<script>document.documentElement.classList.add('js')</script>
+<style>
+/* Beeswax & Ink by day, Lantern by night (follows the OS light/dark setting). Hive Beeswax & Ink standard */
+@font-face{font-family:"DM Serif Display";src:url("fonts/DMSerifDisplay-normal-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url("fonts/InstrumentSans-normal-400-700.woff2") format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("fonts/JetBrainsMono-normal-400-700.woff2") format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url("fonts/InstrumentSerif-normal-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Hanken Grotesk";src:url("fonts/HankenGrotesk-normal-400-700.woff2") format("woff2");font-weight:400 700;font-display:swap}
+/*light*/
+:root{
+  --f-display:"DM Serif Display",Georgia,serif; --f-ui:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --display:var(--f-display); --body:var(--f-ui); --mono:var(--f-mono);
+  color-scheme:light;
+
+  --bg:#f4e9d3; --ink:#22170b; --mute:#5f4826; --card:#fffbf2; --line:#e2d0aa; --shadow:0 6px 18px rgba(90,60,20,.10);
+  --accent:#704600; --chip-bg:#ecdfc3; --chip-ink:#4e3a1e; --track:#ecdfc3;
+  --bar-bg:#1f150b; --bar-line:#c98a2a; --bar-ink:#f2c14e; --bar-mute:#d6bd8e;
+  --ok-ink:#285f15; --ok-bg:#dcebcb; --hot:#942a1f; --hot-bg:#f8dcd5; --warn-ink:#8d4a06;
+  --s0:#2a6fb8; --s1:#b8461b; --s2:#7a45a8; --ring:#7a3f00;
+  --comb-op:.10; --comb-mask:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.6));
+  --page-glow:none; --comb-img:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2728%27%20height%3D%2749%27%20viewBox%3D%270%200%2028%2049%27%3E%3Cpath%20fill%3D%27%23a87a2c%27%20d%3D%27M13.99%209.25l13%207.5v15l-13%207.5L1%2031.75v-15l12.99-7.5zM3%2017.9v12.7l10.99%206.34%2011-6.35V17.9l-11-6.34L3%2017.9zM0%2015l12.98-7.5V0h-2v6.35L0%2012.69v2.3zm0%2018.5L12.98%2041v8h-2v-6.85L0%2035.81v-2.3zM15%200v7.5L27.99%2015H28v-2.31h-.01L17%206.35V0h-2zm0%2049v-8l12.99-7.5H28v2.31h-.01L17%2042.15V49h-2z%27/%3E%3C/svg%3E");
+}
+/*dark*/
+@media (prefers-color-scheme:dark){:root{
+  --f-display:"Instrument Serif",Georgia,serif; --f-ui:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+
+  --bg:#2a2119; --ink:#f4ebdb; --mute:#c7b392; --card:rgba(255,244,222,.075); --line:rgba(255,226,170,.15); --shadow:0 10px 24px rgba(0,0,0,.22);
+  --accent:#f2c14e; --chip-bg:rgba(255,244,222,.07); --chip-ink:#e9dcc4; --track:rgba(255,244,222,.10);
+  --bar-bg:#231b14; --bar-line:#c98a2a; --bar-ink:#f8efe0; --bar-mute:#cbb593;
+  --ok-ink:#b8e993; --ok-bg:rgba(155,219,106,.15); --hot:#ffaba0; --hot-bg:rgba(255,122,107,.16); --warn-ink:#ffbf6b;
+  --s0:#4f94e0; --s1:#da6a32; --s2:#a878d8; --ring:#f2c14e;
+  --comb-op:.07; --comb-mask:radial-gradient(120% 70% at 50% 0%,#000 0%,rgba(0,0,0,.4) 60%,rgba(0,0,0,.25) 100%);
+  --page-glow:radial-gradient(420px 260px at 50% -40px,rgba(242,193,78,.16),transparent 70%); --comb-img:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2728%27%20height%3D%2749%27%20viewBox%3D%270%200%2028%2049%27%3E%3Cpath%20fill%3D%27%23f2c14e%27%20d%3D%27M13.99%209.25l13%207.5v15l-13%207.5L1%2031.75v-15l12.99-7.5zM3%2017.9v12.7l10.99%206.34%2011-6.35V17.9l-11-6.34L3%2017.9zM0%2015l12.98-7.5V0h-2v6.35L0%2012.69v2.3zm0%2018.5L12.98%2041v8h-2v-6.85L0%2035.81v-2.3zM15%200v7.5L27.99%2015H28v-2.31h-.01L17%206.35V0h-2zm0%2049v-8l12.99-7.5H28v2.31h-.01L17%2042.15V49h-2z%27/%3E%3C/svg%3E");
+}}
+/*end*/
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:16px;line-height:1.55;position:relative;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:var(--page-glow)}
+.comb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:var(--comb-op);-webkit-mask-image:var(--comb-mask);mask-image:var(--comb-mask);
+  background:var(--comb-img) top left/28px 49px repeat}
+.skip{position:absolute;left:-999px;top:8px;background:var(--bar-bg);color:var(--bar-ink);padding:8px 12px;border-radius:8px;z-index:10}
+.skip:focus{left:8px}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:16px;position:relative;z-index:1}
+.top{background:var(--bar-bg);border-bottom:2px solid var(--bar-line);position:relative;z-index:1;overflow:hidden}
+.top::before{content:"";position:absolute;inset:0;background:url("honeycomb.svg") top right/300px 300px repeat;opacity:.10;pointer-events:none}
+.top .wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding-block:28px 26px}
+.badge{width:96px;height:96px;border-radius:50%;box-shadow:0 0 0 2px #c98a2a,0 4px 18px rgba(0,0,0,.45);flex:none;object-fit:cover}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--bar-mute)}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(32px,5.6vw,56px);line-height:1.04;margin:6px 0 8px;color:var(--bar-ink);text-wrap:balance}
+.sub{color:var(--bar-mute);max-width:64ch;margin:0}
+.mline{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.mline span{font-family:var(--mono);font-size:11.5px;padding:3px 9px;border-radius:999px;border:1px solid rgba(201,138,42,.45);color:var(--bar-mute)}
+main{display:flex;flex-direction:column;gap:56px;padding-block:40px 64px}
+h2{font-family:var(--display);font-weight:400;font-size:clamp(26px,3.4vw,34px);line-height:1.1;margin:0 0 6px;color:var(--ink);text-wrap:balance}
+h3{font-family:var(--display);font-weight:400}
+.lede{color:var(--mute);margin:0 0 22px;max-width:68ch}
+.num{font-variant-numeric:tabular-nums}
+code{font-family:var(--mono);font-size:.88em;background:var(--chip-bg);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
+section{animation:rise .34s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.method{font-family:var(--mono);font-size:12.5px;line-height:1.55;color:var(--ink);background:var(--chip-bg);border-left:2px solid #c98a2a;border-radius:4px 10px 10px 4px;padding:10px 14px;margin:0}
+.chip{font-family:var(--mono);font-size:11.5px;padding:3px 9px;border-radius:999px;background:var(--chip-bg);color:var(--chip-ink);border:1px solid var(--line);white-space:nowrap}
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-top:3px solid #c98a2a;border-radius:12px;padding:14px 16px;box-shadow:var(--shadow);min-width:0}
+.tile .v{font-family:var(--display);font-size:clamp(34px,4.6vw,48px);line-height:1;color:var(--accent)}
+.tile .v small{font-family:var(--f-ui);font-size:.34em;color:var(--mute);font-weight:500;margin-left:5px}
+.tile .k{color:var(--mute);font-size:13.5px;margin-top:8px}
+.tile .k b{color:var(--ink);font-weight:600}
+.tile .g{margin-top:6px;font-family:var(--mono);font-size:12px;color:var(--ink)}
+/* charts */
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;color:var(--ink);margin:0 0 14px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);min-width:0}
+.chart h3{margin:0 0 2px;font-size:24px}
+.chart p.u{margin:0 0 14px;color:var(--mute);font-size:13px}
+.row{display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center;margin-bottom:12px}
+.row .t{font-family:var(--mono);font-size:11px;color:var(--mute);line-height:1.3}
+.bars{display:grid;gap:2px;padding-right:84px}
+.bar{height:15px;position:relative;min-width:3px}
+.bar .fill{position:absolute;inset:0;background:var(--c);border-radius:0 4px 4px 0;transform-origin:left center}
+.js .reveal .fill{transform:scaleX(0);transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.js .reveal.in .fill{transform:scaleX(1)}
+.js .reveal .bar:nth-child(2) .fill{transition-delay:.08s}.js .reveal .bar:nth-child(3) .fill{transition-delay:.16s}
+.bar em{position:absolute;left:calc(100% + 7px);top:50%;transform:translateY(-50%);font-style:normal;font-family:var(--mono);font-size:11.5px;white-space:nowrap;color:var(--ink)}
+.bar em b{font-weight:700;margin-right:4px}
+.callout{margin-top:10px;font-size:13px;color:var(--ink);background:var(--chip-bg);border-radius:8px;padding:9px 11px}
+details.tbl{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px}
+details.tbl summary{cursor:pointer;font-family:var(--mono);font-size:12.5px;color:var(--ink);min-height:28px;display:flex;align-items:center}
+.tscroll{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:6px 10px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:600;font-family:var(--mono);font-size:11.5px}
+td{font-family:var(--mono);font-size:12px}
+/* temps */
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 12px;box-shadow:var(--shadow);min-width:0}
+.panel h3{margin:0 0 4px;font-size:22px;display:flex;align-items:center;gap:8px}
+.panel svg{width:100%;height:auto;display:block;touch-action:pan-y}
+.panel svg text{font-family:var(--f-mono);font-size:10.5px;fill:var(--mute)}
+.panel svg .lbl{fill:var(--ink);font-weight:700}
+.panel svg .grid{stroke:var(--line);stroke-width:1}
+.panel svg .stop{stroke:var(--hot);stroke-width:1.5;stroke-dasharray:5 4}
+.panel svg .stoplbl{fill:var(--hot);font-weight:700}
+.panel svg .band{fill:var(--track);opacity:.7}
+.panel svg .ln{stroke:var(--c);stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.js .panel svg.reveal .ln{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.8s ease-out}
+.js .panel svg.reveal.in .ln{stroke-dashoffset:0}
+.panel svg .xh{stroke:var(--mute);stroke-width:1;opacity:0}
+.panel svg.hov .xh{opacity:1}
+.readout{font-family:var(--mono);font-size:11.5px;color:var(--ink);min-height:18px;margin:4px 0 0}
+.peaks{display:grid;gap:6px;margin-top:12px}
+.pkrow{display:grid;grid-template-columns:150px 1fr 170px;gap:10px;align-items:center;font-family:var(--mono);font-size:11.5px}
+.pkrow .nm{color:var(--ink);overflow-wrap:anywhere}
+.pkrow .vv{text-align:right;color:var(--ink)}.pkrow .vv span{color:var(--mute)}
+.strip{position:relative;height:14px;background:var(--track);border-radius:7px}
+.strip .dot{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--c,#c98a2a);box-shadow:0 0 0 2px var(--card)}
+.js .strip.reveal .dot{transform:scale(0);transition:transform .45s cubic-bezier(.2,.7,.2,1.4) .1s}
+.js .strip.reveal.in .dot{transform:scale(1)}
+.strip .stp{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--hot)}
+.scale{display:grid;grid-template-columns:150px 1fr 170px;gap:10px;font-family:var(--mono);font-size:10.5px;color:var(--mute)}
+.scale div{display:flex;justify-content:space-between}
+.ok{color:var(--ok-ink);background:var(--ok-bg);padding:1px 8px;border-radius:999px}
+.note{font-size:13px;color:var(--ink);background:var(--chip-bg);border-radius:8px;padding:9px 11px;margin:10px 0 0}
+/* placement */
+.place{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+.src{font-family:var(--mono);font-size:12px;text-align:center;background:var(--chip-bg);border:1px dashed #c98a2a;border-radius:10px;padding:8px}
+.flow{display:flex;justify-content:center;gap:28%;height:30px}
+.flow .wire{width:8px;height:100%;border-radius:4px;background:var(--track);position:relative;overflow:hidden}
+.flow .wire i{position:absolute;left:0;right:0;height:12px;border-radius:4px;background:#c98a2a;top:-14px;animation:flowv 1.6s linear 5 both}
+.flow .wire:nth-child(2) i{animation-delay:-.5s}.flow .wire:nth-child(3) i{animation-delay:-1s}
+@keyframes flowv{from{top:-14px}to{top:100%}}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.slot{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);min-width:0}
+.slot.sys{grid-column:1/-1}
+.slot .h{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:11.5px;color:var(--mute)}
+.slot .h b{color:var(--ink);font-family:var(--f-ui);font-size:14px}
+.mem{height:16px;background:var(--track);border-radius:4px;overflow:hidden;margin:8px 0 4px;position:relative}
+.mem .fill{position:absolute;inset:0 auto 0 0;background:var(--c);border-radius:0 4px 4px 0;transform-origin:left center}
+.slot .v{font-family:var(--mono);font-size:12px;color:var(--ink)}
+.flags{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:5px;font-size:13.5px}
+.flags li{display:grid;grid-template-columns:minmax(0,150px) 1fr;gap:10px}
+.flags code{justify-self:start}
+.loadsec{font-family:var(--display);font-size:34px;line-height:1;color:var(--accent);margin:12px 0 0}
+.loadsec small{font-family:var(--f-ui);font-size:14px;color:var(--mute);margin-left:5px}
+/* ladder */
+.ladder{display:grid;gap:10px}
+.rung{display:grid;grid-template-columns:170px 1fr;gap:14px;align-items:center}
+.rung .who{font-family:var(--display);font-size:19px;line-height:1.15}.rung .who small{display:block;font-family:var(--mono);font-size:11px;color:var(--mute)}
+.cap{position:relative;height:36px;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.cap .fill{position:absolute;inset:0 auto 0 0;background:rgba(201,138,42,.18);border-right:2px solid #c98a2a}
+.rung.now .cap{border-color:#c98a2a}.rung.now .fill{background:rgba(201,138,42,.34)}
+.cap .tag{position:absolute;top:50%;transform:translateY(-50%);left:10px;font-family:var(--mono);font-size:11.5px;color:var(--ink);white-space:nowrap}
+.models{position:relative;margin-left:184px;margin-top:6px}
+.mk{position:absolute;top:0;bottom:0;border-left:2px dashed var(--mute)}
+.mk span{position:absolute;left:6px;font-family:var(--mono);font-size:11px;white-space:nowrap;color:var(--ink);line-height:1.3}
+.mk span.lft{left:auto;right:8px;text-align:right}
+@media (max-width:640px){.rung{grid-template-columns:104px 1fr}.models{margin-left:118px}}
+/* repeat */
+.kit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.kv{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:5px;font-size:13.5px}
+.kv li{display:flex;justify-content:space-between;gap:12px;border-top:1px dashed var(--line);padding-top:4px}
+.kv li span:first-child{color:var(--mute)}.kv li span:last-child{font-family:var(--mono);font-size:12.5px;text-align:right;overflow-wrap:anywhere;min-width:0}
+pre.cmd{margin:8px 0 14px;background:var(--chip-bg);color:var(--ink);border-left:2px solid #c98a2a;border-radius:4px 10px 10px 4px;padding:10px 14px;font-family:var(--mono);font-size:12px;line-height:1.6;overflow-x:auto;white-space:pre;max-width:100%}
+.steps{margin:0;padding-left:20px;display:grid;gap:6px;max-width:80ch}
+.scripts{display:grid;gap:10px}
+details.src-file{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-width:0}
+details.src-file summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;min-height:28px}
+details.src-file summary b{font-family:var(--mono);font-size:13px}
+details.src-file summary span{color:var(--mute);font-size:13.5px}
+details.src-file pre{margin:10px 0 4px;max-height:520px;overflow:auto;background:var(--chip-bg);border-radius:8px;padding:10px 12px;font-family:var(--mono);font-size:11.5px;line-height:1.5;white-space:pre}
+.limits{margin:0;padding-left:20px;display:grid;gap:8px;max-width:84ch}
+.footnote{font-size:13px;color:var(--mute);max-width:90ch}
+.tl{list-style:none;margin:0;padding:0;border-left:2px solid var(--line);margin-left:6px}
+.tl li{position:relative;padding:0 0 14px 22px;font-size:14.5px}
+.tl li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid #c98a2a}
+.tl time{font-family:var(--mono);font-size:12px;color:var(--mute);display:block}
+footer{border-top:1px solid var(--line);background:transparent;position:relative;z-index:1}
+footer .wrap{padding-block:18px 40px;font-family:var(--mono);font-size:11.5px;line-height:1.7;color:var(--mute);overflow-wrap:anywhere}
+/* lane-visual overrides (widget CSS is appended after this block, so use higher specificity) */
+body .crowd-box{box-shadow:var(--shadow);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+body .crowd-lane{background:var(--track)}
+body .crowd-lane i{background:#c98a2a;box-shadow:0 0 8px rgba(201,138,42,.7);animation-iteration-count:8}
+body .crowd-big{font-weight:400;color:var(--accent)}
+body .crowd-seg button{min-width:44px;min-height:36px}
+body .crowd-seg button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+body .crowd-seg button:disabled{color:var(--mute);opacity:.6}
+body .crowd-note{color:var(--ink)}
+@media (max-width:900px){
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .charts,.kit{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .badge{width:72px;height:72px}
+  .row{grid-template-columns:1fr;gap:4px}
+  .tile .v{font-size:34px}
+  .pkrow,.scale{grid-template-columns:1fr 132px}
+  .pkrow .nm{grid-column:1/-1}
+  .scale div:first-child{display:none}
+  .flags li{grid-template-columns:1fr;gap:2px}
+}
+@media (prefers-reduced-motion:reduce){
+  section,.flow .wire i{animation:none!important}
+  .flow .wire i{top:40%}
+  .js .reveal .fill,.js .panel svg.reveal .ln,.js .strip.reveal .dot{transition:none!important;transform:none!important;stroke-dashoffset:0!important}
+  body .crowd-lane i{animation:none!important;left:40%}
+}
+
+/* ---- lane visual (crowd-) ---- */
+.crowd-box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:18px;align-items:center}
+.crowd-lanes{display:grid;gap:4px;min-width:0}
+.crowd-lane{height:5px;border-radius:3px;background:rgba(255,209,102,.12);position:relative;overflow:hidden;transition:opacity .4s}
+.crowd-lane i{position:absolute;top:0;bottom:0;width:18px;border-radius:3px;background:var(--accent);box-shadow:0 0 8px var(--accent);left:-20px;animation:crowdflow linear infinite}
+@keyframes crowdflow{from{left:-20px}to{left:100%}}
+.crowd-meter{text-align:center}
+.crowd-big{font-family:var(--display);font-weight:700;font-size:56px;line-height:1;color:var(--accent)}
+.crowd-big small{font-size:16px;color:var(--mute);font-weight:500;margin-left:4px}
+.crowd-cap{font-family:var(--mono);font-size:11px;color:var(--mute);margin-top:6px}
+.crowd-each{font-family:var(--mono);font-size:12px;color:var(--ink);margin-top:10px}
+.crowd-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-top:12px}
+.crowd-seg button{background:none;border:0;color:var(--mute);font:600 12px var(--mono);padding:6px 12px;cursor:pointer}
+.crowd-seg button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+.crowd-seg button:disabled{cursor:not-allowed;opacity:.4;text-decoration:line-through}
+.crowd-note{font-family:var(--mono);font-size:11px;color:var(--mute);margin-top:10px;line-height:1.4}
+@media (max-width:900px){.crowd-box{grid-template-columns:1fr}}
+@media (max-width:520px){.crowd-big{font-size:44px}}
+@media (prefers-reduced-motion:reduce){.crowd-lane i{animation:none;left:40%}}
+</style></head>
+<body>
+<a class="skip" href="#results">Skip to results</a>
+<div class="comb" aria-hidden="true"></div>
+<header class="top"><div class="wrap">
+  <img class="badge" src="bee.png" alt="Hive AI bee badge">
+  <div style="min-width:0;flex:1">
+    <div class="eyebrow">Hive Benchmarks · Dec 4, 2026</div>
+    <h1>A 35B model on a Jetson AGX Xavier</h1>
+    <p class="sub">Apex-35B V1.0, 4-bit (Q4_K_M, 21.7 GB), served by llama.cpp on the Xavier: one small 2018 developer board, every layer on its graphics chip. One run, one conversation at a time.</p>
+    <div class="mline" aria-label="The machine"><span>NVIDIA Jetson AGX Xavier (2018)</span><span>32 GB memory shared by the processor and the graphics chip</span><span>8 Carmel ARM cores</span><span>JetPack 5 · CUDA 11.4</span><span>2 TB NVMe drive</span></div>
+  </div></div></header>
+<main class="wrap" id="results">
+<section aria-label="Headline numbers">
+    <div class="tiles">
+      <div class="tile"><div class="v num" data-count="23.90" data-dp="2">23.90<small>tok/s</small></div><div class="k"><b>Writing speed.</b> No history, 128-token answer, median of 3.</div></div>
+      <div class="tile"><div class="v num" data-count="205.1" data-dp="1">205.1<small>tok/s</small></div><div class="k"><b>Reading speed.</b> 512-token prompt, no history, median of 3.</div></div>
+      <div class="tile"><div class="v num" data-count="31.8" data-dp="1">31.8<small>s</small></div><div class="k"><b>Cold load.</b> From an empty file cache off the drive until the server answered.</div></div>
+      <div class="tile"><div class="v num" data-count="40.6" data-dp="1">40.6<small>W</small></div><div class="k"><b>Peak power.</b> The whole board, summed from its six power rails.</div></div>
+    </div>
+  </section>
+
+  <section aria-label="Conversations at once" id="crowd">
+  <h2 id="crowd-title">What 32 at once looks like</h2>
+  <p class="lede" id="crowd-lede"></p>
+  <div class="crowd-box">
+    <div class="crowd-lanes" id="crowd-lanes" aria-hidden="true"></div>
+    <div class="crowd-meter">
+      <div class="crowd-big num" id="crowd-total">0<small>tok/s</small></div>
+      <div class="crowd-cap" id="crowd-cap"></div>
+      <div class="crowd-each" id="crowd-each"></div>
+      <div class="crowd-seg" id="crowd-seg" role="group" aria-label="Conversations at once"></div>
+      <div class="crowd-note" id="crowd-note" hidden></div>
+    </div>
+  </div>
+</section>
+
+<section aria-label="Results">
+    <h2>Results</h2>
+    <p class="lede">llama-benchy 0.4.0: a 512-token prompt and a 128-token answer, with no history and with 4,096 and 16,384 tokens of history already in the conversation. Bars show the median.</p>
+    <div class="charts"><div class="chart"><h3>Writing speed</h3><p class="u">tokens per second · higher is better</p><div class="row"><div class="t">512 prompt<br>no history</div><div class="bars reveal"><div class="bar" style="width:100.0%;--c:var(--s0)" title="23.90, range 23.79 to 23.90, 3 run(s)"><span class="fill"></span><em class="num"><b>R1</b>23.90</em></div></div></div><div class="row"><div class="t">512 prompt<br>+4,096 history</div><div class="bars reveal"><div class="bar" style="width:97.5%;--c:var(--s0)" title="23.30, range 23.12 to 23.45, 3 run(s)"><span class="fill"></span><em class="num"><b>R1</b>23.30</em></div></div></div><div class="row"><div class="t">512 prompt<br>+16,384 history</div><div class="bars reveal"><div class="bar" style="width:91.6%;--c:var(--s0)" title="21.88, range 21.75 to 21.90, 3 run(s)"><span class="fill"></span><em class="num"><b>R1</b>21.88</em></div></div></div><div class="callout">Every test finished all 3 runs.</div></div><div class="chart"><h3>Reading speed</h3><p class="u">tokens per second · higher is better</p><div class="row"><div class="t">512 prompt<br>no history</div><div class="bars reveal"><div class="bar" style="width:100.0%;--c:var(--s0)" title="205.11, range 202.36 to 207.12, 3 run(s)"><span class="fill"></span><em class="num"><b>R1</b>205.1</em></div></div></div><div class="row"><div class="t">512 prompt<br>+4,096 history</div><div class="bars reveal"><div class="bar" style="width:99.5%;--c:var(--s0)" title="204.02, range 203.96 to 205.61, 3 run(s)"><span class="fill"></span><em class="num"><b>R1</b>204.0</em></div></div></div><div class="row"><div class="t">512 prompt<br>+16,384 history</div><div class="bars reveal"><div class="bar" style="width:85.5%;--c:var(--s0)" title="175.40, range 175.18 to 176.32, 3 run(s)"><span class="fill"></span><em class="num"><b>R1</b>175.4</em></div></div></div><div class="callout">Reading speed with a longer conversation already loaded.</div></div><div class="chart"><h3>Wait for the first word</h3><p class="u">seconds · lower is better</p><div class="row"><div class="t">512 prompt<br>no history</div><div class="bars reveal"><div class="bar" style="width:2.6%;--c:var(--s0)" title="2.55 s, range 2.53 to 2.59, 3 run(s)"><span class="fill"></span><em class="num"><b>R1</b>2.6 s</em></div></div></div><div class="row"><div class="t">512 prompt<br>+4,096 history</div><div class="bars reveal"><div class="bar" style="width:23.5%;--c:var(--s0)" title="22.65 s, range 22.48 to 22.65, 3 run(s)"><span class="fill"></span><em class="num"><b>R1</b>22.6 s</em></div></div></div><div class="row"><div class="t">512 prompt<br>+16,384 history</div><div class="bars reveal"><div class="bar" style="width:100.0%;--c:var(--s0)" title="96.39 s, range 95.89 to 96.51, 3 run(s)"><span class="fill"></span><em class="num"><b>R1</b>96.4 s</em></div></div></div><div class="callout">Longer history means a longer prompt to read first.</div></div></div>
+    <details class="tbl" open><summary>Table: every number, median (lowest–highest), and how many runs finished</summary><div class="tscroll"><table><thead><tr><th>Test</th><th>Result</th><th>Runs</th></tr></thead><tbody><tr><td>no history · Writing tok/s</td><td class="num">23.90 (23.79–23.90)</td><td class="num">3</td></tr><tr><td>no history · Reading tok/s</td><td class="num">205.11 (202.36–207.12)</td><td class="num">3</td></tr><tr><td>no history · First word, s</td><td class="num">2.55 (2.53–2.59)</td><td class="num">3</td></tr><tr><td>+4,096 history · Writing tok/s</td><td class="num">23.30 (23.12–23.45)</td><td class="num">3</td></tr><tr><td>+4,096 history · Reading tok/s</td><td class="num">204.02 (203.96–205.61)</td><td class="num">3</td></tr><tr><td>+4,096 history · First word, s</td><td class="num">22.65 (22.48–22.65)</td><td class="num">3</td></tr><tr><td>+16,384 history · Writing tok/s</td><td class="num">21.88 (21.75–21.90)</td><td class="num">3</td></tr><tr><td>+16,384 history · Reading tok/s</td><td class="num">175.40 (175.18–176.32)</td><td class="num">3</td></tr><tr><td>+16,384 history · First word, s</td><td class="num">96.39 (95.89–96.51)</td><td class="num">3</td></tr></tbody></table></div></details>
+  </section>
+<section aria-label="How it compares">
+    <h2>How it compares</h2>
+    <p class="lede">Every model measured on this same board with the same sweep and the same llama.cpp build. Writing is in tokens per second. Deepest means +16,384 tokens of history.</p>
+    <details class="tbl" open><summary>Table: models on this board, side by side</summary><div class="tscroll"><table><thead><tr><th>Model</th><th>Writing, no history</th><th>Writing, deepest</th><th>First word, deepest</th><th>Lowest free</th><th>Peak</th></tr></thead><tbody><tr><td>Apex-35B V1.0 <b>· this page</b></td><td class="num">23.90</td><td class="num">21.88</td><td class="num">96.4 s</td><td class="num">6.5 GB</td><td class="num">40.6 W</td></tr><tr><td>LFM2.5 24B-A2B</td><td class="num">33.04</td><td class="num">30.27</td><td class="num">57.6 s</td><td class="num">13.0 GB</td><td class="num">40.4 W</td></tr><tr><td>LFM2.5 24B-A2B <small>(board&#x27;s other work left running)</small></td><td class="num">20.12</td><td class="num">14.71</td><td class="num">111.3 s</td><td class="num">7.1 GB</td><td class="num">48.5 W</td></tr><tr><td>Qwen3-VL 30B-A3B <small>(two days earlier)</small></td><td class="num">27.04</td><td class="num">17.97 (1 run)</td><td class="num">172.0 s</td><td class="num">1.4 GB</td><td class="num">48.6 W</td></tr></tbody></table></div></details>
+  </section>
+<section aria-label="Temperatures">
+    <h2>Temperatures</h2>
+    <p class="lede">A logger on the board wrote every sensor every 5 s from before the start, and would have stopped the model server at 194 °F on any of them. The hottest reading was 151 °F, 43 °F under the line. Peak fan speed 2,049 rpm, peak power 40.6 W, lowest supply voltage 18.72 V.</p>
+    <div class="panels"><div class="panel"><h3>The run, start to finish</h3><div class="legend" style="margin:4px 0 8px"><span><i style="background:var(--s0)"></i>Processor</span><span><i style="background:var(--s1)"></i>Graphics chip</span><span><i style="background:var(--s2)"></i>Board</span></div><svg class="reveal" viewBox="0 0 640 250" role="img" aria-label="Temperatures over the run in degrees Fahrenheit"><line class="grid" x1="40" x2="620" y1="220.0" y2="220.0"/><text x="34" y="223.5" text-anchor="end">80</text><line class="grid" x1="40" x2="620" y1="185.7" y2="185.7"/><text x="34" y="189.2" text-anchor="end">100</text><line class="grid" x1="40" x2="620" y1="151.3" y2="151.3"/><text x="34" y="154.8" text-anchor="end">120</text><line class="grid" x1="40" x2="620" y1="117.0" y2="117.0"/><text x="34" y="120.5" text-anchor="end">140</text><line class="grid" x1="40" x2="620" y1="82.7" y2="82.7"/><text x="34" y="86.2" text-anchor="end">160</text><line class="grid" x1="40" x2="620" y1="48.3" y2="48.3"/><text x="34" y="51.8" text-anchor="end">180</text><line class="grid" x1="40" x2="620" y1="14.0" y2="14.0"/><text x="34" y="17.5" text-anchor="end">200</text><line class="stop" x1="40" x2="620" y1="24.3" y2="24.3"/><text class="stoplbl" x="620" y="19.3" text-anchor="end">stop line 194 °F</text><path class="ln" pathLength="1" style="--c:var(--s0)" d="M40.0 129.0 L42.1 125.6 L44.2 135.9 L46.2 141.0 L48.3 146.2 L50.4 144.5 L52.5 149.6 L54.6 159.9 L56.6 163.3 L58.7 166.8 L60.8 170.2 L62.9 171.9 L64.9 175.4 L67.0 173.7 L69.1 175.4 L71.2 182.2 L73.3 182.2 L75.3 183.9 L77.4 185.7 L79.5 185.7 L81.6 183.9 L83.7 183.9 L85.7 182.2 L87.8 183.9 L89.9 180.5 L92.0 182.2 L94.1 177.1 L96.1 178.8 L98.2 175.4 L100.3 178.8 L102.4 168.5 L104.4 163.3 L106.5 159.9 L108.6 151.3 L110.7 146.2 L112.8 144.5 L114.8 135.9 L116.9 139.3 L119.0 142.8 L121.1 142.8 L123.2 142.8 L125.2 134.2 L127.3 134.2 L129.4 137.6 L131.5 139.3 L133.5 141.0 L135.6 139.3 L137.7 127.3 L139.8 134.2 L141.9 135.9 L143.9 135.9 L146.0 135.9 L148.1 129.0 L150.2 125.6 L152.3 134.2 L154.3 134.2 L156.4 130.7 L158.5 132.4 L160.6 125.6 L162.7 129.0 L164.7 130.7 L166.8 130.7 L168.9 129.0 L171.0 132.4 L173.0 127.3 L175.1 130.7 L177.2 129.0 L179.3 130.7 L181.4 125.6 L183.4 129.0 L185.5 127.3 L187.6 127.3 L189.7 123.9 L191.8 125.6 L193.8 125.6 L195.9 125.6 L198.0 123.9 L200.1 125.6 L202.2 115.3 L204.2 118.7 L206.3 122.2 L208.4 120.4 L210.5 122.2 L212.5 125.6 L214.6 123.9 L216.7 122.2 L218.8 123.9 L220.9 125.6 L222.9 123.9 L225.0 123.9 L227.1 118.7 L229.2 123.9 L231.3 123.9 L233.3 122.2 L235.4 120.4 L237.5 120.4 L239.6 120.4 L241.6 120.4 L243.7 120.4 L245.8 110.1 L247.9 117.0 L250.0 120.4 L252.0 117.0 L254.1 122.2 L256.2 122.2 L258.3 122.2 L260.4 120.4 L262.4 118.7 L264.5 117.0 L266.6 122.2 L268.7 120.4 L270.8 118.7 L272.8 117.0 L274.9 118.7 L277.0 117.0 L279.1 118.7 L281.1 113.6 L283.2 111.8 L285.3 117.0 L287.4 110.1 L289.5 115.3 L291.5 115.3 L293.6 118.7 L295.7 117.0 L297.8 118.7 L299.9 117.0 L301.9 118.7 L304.0 117.0 L306.1 117.0 L308.2 120.4 L310.3 115.3 L312.3 118.7 L314.4 118.7 L316.5 118.7 L318.6 117.0 L320.6 117.0 L322.7 117.0 L324.8 111.8 L326.9 117.0 L329.0 110.1 L331.0 118.7 L333.1 130.7 L335.2 141.0 L337.3 146.2 L339.4 147.9 L341.4 156.5 L343.5 159.9 L345.6 163.3 L347.7 165.1 L349.7 165.1 L351.8 170.2 L353.9 168.5 L356.0 173.7 L358.1 173.7 L360.1 175.4 L362.2 177.1 L364.3 175.4 L366.4 178.8 L368.5 180.5 L370.5 182.2 L372.6 182.2 L374.7 183.9 L376.8 183.9 L378.9 182.2 L380.9 185.7 L383.0 185.7 L385.1 185.7 L387.2 185.7 L389.2 187.4 L391.3 189.1 L393.4 187.4 L395.5 185.7 L397.6 190.8 L399.6 189.1 L401.7 190.8 L403.8 190.8 L405.9 189.1 L408.0 190.8 L410.0 192.5 L412.1 190.8 L414.2 194.2 L416.3 194.2 L418.4 194.2 L420.4 194.2 L422.5 190.8 L424.6 192.5 L426.7 196.0 L428.7 196.0 L430.8 196.0 L432.9 197.7 L435.0 197.7 L437.1 199.4 L439.1 197.7 L441.2 196.0 L443.3 196.0 L445.4 197.7 L447.5 199.4 L449.5 197.7 L451.6 199.4 L453.7 201.1 L455.8 199.4 L457.8 201.1 L459.9 201.1 L462.0 199.4 L464.1 201.1 L466.2 201.1 L468.2 201.1 L470.3 202.8 L472.4 202.8 L474.5 201.1 L476.6 202.8 L478.6 202.8 L480.7 202.8 L482.8 202.8 L484.9 202.8 L487.0 202.8 L489.0 204.6 L491.1 202.8 L493.2 204.6 L495.3 204.6 L497.3 202.8 L499.4 204.6 L501.5 202.8 L503.6 204.6 L505.7 204.6 L507.7 204.6 L509.8 202.8 L511.9 206.3 L514.0 206.3 L516.1 204.6 L518.1 206.3 L520.2 206.3 L522.3 206.3 L524.4 206.3 L526.5 204.6 L528.5 204.6 L530.6 208.0 L532.7 206.3 L534.8 202.8 L536.8 208.0 L538.9 208.0 L541.0 208.0 L543.1 206.3 L545.2 206.3 L547.2 206.3 L549.3 208.0 L551.4 204.6 L553.5 209.7 L555.6 208.0 L557.6 204.6 L559.7 209.7 L561.8 208.0 L563.9 208.0 L565.9 208.0 L568.0 204.6 L570.1 209.7 L572.2 209.7 L574.3 206.3 L576.3 209.7 L578.4 209.7 L580.5 208.0 L582.6 208.0 L584.7 208.0 L586.7 208.0 L588.8 208.0 L590.9 206.3 L593.0 206.3 L595.1 209.7 L597.1 204.6 L599.2 209.7 L601.3 208.0 L603.4 208.0 L605.4 211.4 L607.5 211.4 L609.6 208.0 L611.7 211.4 L613.8 208.0 L615.8 208.0 L617.9 201.1 L620.0 199.4"/><path class="ln" pathLength="1" style="--c:var(--s1)" d="M40.0 134.2 L42.1 122.2 L44.2 135.9 L46.2 144.5 L48.3 149.6 L50.4 149.6 L52.5 156.5 L54.6 163.3 L56.6 168.5 L58.7 171.9 L60.8 173.7 L62.9 177.1 L64.9 178.8 L67.0 180.5 L69.1 182.2 L71.2 183.9 L73.3 185.7 L75.3 185.7 L77.4 187.4 L79.5 187.4 L81.6 187.4 L83.7 189.1 L85.7 189.1 L87.8 189.1 L89.9 187.4 L92.0 187.4 L94.1 185.7 L96.1 185.7 L98.2 185.7 L100.3 183.9 L102.4 161.6 L104.4 153.1 L106.5 151.3 L108.6 139.3 L110.7 134.2 L112.8 134.2 L114.8 127.3 L116.9 130.7 L119.0 132.4 L121.1 132.4 L123.2 129.0 L125.2 125.6 L127.3 129.0 L129.4 125.6 L131.5 125.6 L133.5 127.3 L135.6 125.6 L137.7 120.4 L139.8 123.9 L141.9 123.9 L143.9 123.9 L146.0 123.9 L148.1 122.2 L150.2 113.6 L152.3 122.2 L154.3 122.2 L156.4 118.7 L158.5 118.7 L160.6 113.6 L162.7 117.0 L164.7 117.0 L166.8 118.7 L168.9 118.7 L171.0 120.4 L173.0 117.0 L175.1 117.0 L177.2 115.3 L179.3 115.3 L181.4 113.6 L183.4 115.3 L185.5 111.8 L187.6 113.6 L189.7 111.8 L191.8 108.4 L193.8 110.1 L195.9 110.1 L198.0 110.1 L200.1 110.1 L202.2 106.7 L204.2 110.1 L206.3 110.1 L208.4 110.1 L210.5 111.8 L212.5 110.1 L214.6 111.8 L216.7 110.1 L218.8 111.8 L220.9 111.8 L222.9 108.4 L225.0 110.1 L227.1 110.1 L229.2 106.7 L231.3 106.7 L233.3 110.1 L235.4 108.4 L237.5 108.4 L239.6 106.7 L241.6 108.4 L243.7 110.1 L245.8 99.8 L247.9 106.7 L250.0 110.1 L252.0 108.4 L254.1 110.1 L256.2 108.4 L258.3 108.4 L260.4 106.7 L262.4 108.4 L264.5 110.1 L266.6 106.7 L268.7 106.7 L270.8 106.7 L272.8 106.7 L274.9 106.7 L277.0 105.0 L279.1 101.5 L281.1 98.1 L283.2 105.0 L285.3 101.5 L287.4 98.1 L289.5 105.0 L291.5 105.0 L293.6 106.7 L295.7 106.7 L297.8 108.4 L299.9 108.4 L301.9 105.0 L304.0 106.7 L306.1 106.7 L308.2 103.3 L310.3 106.7 L312.3 105.0 L314.4 105.0 L316.5 101.5 L318.6 105.0 L320.6 105.0 L322.7 103.3 L324.8 105.0 L326.9 103.3 L329.0 98.1 L331.0 120.4 L333.1 130.7 L335.2 141.0 L337.3 149.6 L339.4 154.8 L341.4 158.2 L343.5 161.6 L345.6 165.1 L347.7 168.5 L349.7 170.2 L351.8 171.9 L353.9 173.7 L356.0 175.4 L358.1 177.1 L360.1 178.8 L362.2 180.5 L364.3 180.5 L366.4 182.2 L368.5 182.2 L370.5 183.9 L372.6 185.7 L374.7 185.7 L376.8 185.7 L378.9 185.7 L380.9 187.4 L383.0 187.4 L385.1 189.1 L387.2 189.1 L389.2 189.1 L391.3 190.8 L393.4 190.8 L395.5 190.8 L397.6 192.5 L399.6 194.2 L401.7 194.2 L403.8 194.2 L405.9 194.2 L408.0 194.2 L410.0 196.0 L412.1 196.0 L414.2 197.7 L416.3 197.7 L418.4 197.7 L420.4 197.7 L422.5 197.7 L424.6 199.4 L426.7 201.1 L428.7 201.1 L430.8 201.1 L432.9 201.1 L435.0 202.8 L437.1 202.8 L439.1 202.8 L441.2 202.8 L443.3 202.8 L445.4 202.8 L447.5 202.8 L449.5 202.8 L451.6 202.8 L453.7 202.8 L455.8 202.8 L457.8 202.8 L459.9 202.8 L462.0 204.6 L464.1 204.6 L466.2 204.6 L468.2 204.6 L470.3 204.6 L472.4 204.6 L474.5 204.6 L476.6 204.6 L478.6 204.6 L480.7 206.3 L482.8 206.3 L484.9 206.3 L487.0 206.3 L489.0 206.3 L491.1 206.3 L493.2 208.0 L495.3 208.0 L497.3 206.3 L499.4 208.0 L501.5 208.0 L503.6 206.3 L505.7 209.7 L507.7 209.7 L509.8 208.0 L511.9 209.7 L514.0 209.7 L516.1 209.7 L518.1 209.7 L520.2 209.7 L522.3 209.7 L524.4 209.7 L526.5 209.7 L528.5 209.7 L530.6 211.4 L532.7 209.7 L534.8 211.4 L536.8 211.4 L538.9 209.7 L541.0 211.4 L543.1 209.7 L545.2 209.7 L547.2 211.4 L549.3 211.4 L551.4 211.4 L553.5 213.1 L555.6 211.4 L557.6 211.4 L559.7 211.4 L561.8 211.4 L563.9 213.1 L565.9 213.1 L568.0 213.1 L570.1 213.1 L572.2 213.1 L574.3 211.4 L576.3 211.4 L578.4 213.1 L580.5 213.1 L582.6 213.1 L584.7 213.1 L586.7 211.4 L588.8 213.1 L590.9 213.1 L593.0 213.1 L595.1 211.4 L597.1 213.1 L599.2 213.1 L601.3 213.1 L603.4 214.8 L605.4 214.8 L607.5 214.8 L609.6 213.1 L611.7 214.8 L613.8 209.7 L615.8 213.1 L617.9 211.4 L620.0 209.7"/><path class="ln" pathLength="1" style="--c:var(--s2)" d="M40.0 170.2 L42.1 170.2 L44.2 170.2 L46.2 170.2 L48.3 170.2 L50.4 171.9 L52.5 171.9 L54.6 175.4 L56.6 178.8 L58.7 178.8 L60.8 182.2 L62.9 182.2 L64.9 185.7 L67.0 185.7 L69.1 187.4 L71.2 187.4 L73.3 187.4 L75.3 190.8 L77.4 190.8 L79.5 190.8 L81.6 190.8 L83.7 194.2 L85.7 194.2 L87.8 194.2 L89.9 194.2 L92.0 194.2 L94.1 194.2 L96.1 194.2 L98.2 194.2 L100.3 194.2 L102.4 194.2 L104.4 190.8 L106.5 187.4 L108.6 185.7 L110.7 182.2 L112.8 178.8 L114.8 175.4 L116.9 175.4 L119.0 171.9 L121.1 171.9 L123.2 171.9 L125.2 171.9 L127.3 171.9 L129.4 170.2 L131.5 170.2 L133.5 170.2 L135.6 170.2 L137.7 170.2 L139.8 170.2 L141.9 166.8 L143.9 166.8 L146.0 166.8 L148.1 166.8 L150.2 166.8 L152.3 166.8 L154.3 166.8 L156.4 166.8 L158.5 166.8 L160.6 166.8 L162.7 163.3 L164.7 163.3 L166.8 163.3 L168.9 163.3 L171.0 163.3 L173.0 163.3 L175.1 163.3 L177.2 163.3 L179.3 163.3 L181.4 163.3 L183.4 163.3 L185.5 159.9 L187.6 159.9 L189.7 159.9 L191.8 159.9 L193.8 159.9 L195.9 159.9 L198.0 159.9 L200.1 159.9 L202.2 159.9 L204.2 156.5 L206.3 156.5 L208.4 156.5 L210.5 156.5 L212.5 156.5 L214.6 156.5 L216.7 156.5 L218.8 156.5 L220.9 156.5 L222.9 156.5 L225.0 156.5 L227.1 156.5 L229.2 156.5 L231.3 156.5 L233.3 156.5 L235.4 156.5 L237.5 156.5 L239.6 156.5 L241.6 156.5 L243.7 156.5 L245.8 154.8 L247.9 154.8 L250.0 154.8 L252.0 154.8 L254.1 154.8 L256.2 156.5 L258.3 156.5 L260.4 156.5 L262.4 156.5 L264.5 156.5 L266.6 154.8 L268.7 154.8 L270.8 154.8 L272.8 154.8 L274.9 154.8 L277.0 154.8 L279.1 154.8 L281.1 154.8 L283.2 154.8 L285.3 154.8 L287.4 154.8 L289.5 154.8 L291.5 154.8 L293.6 154.8 L295.7 154.8 L297.8 154.8 L299.9 154.8 L301.9 154.8 L304.0 154.8 L306.1 154.8 L308.2 154.8 L310.3 154.8 L312.3 154.8 L314.4 154.8 L316.5 154.8 L318.6 154.8 L320.6 154.8 L322.7 154.8 L324.8 154.8 L326.9 154.8 L329.0 154.8 L331.0 151.3 L333.1 154.8 L335.2 159.9 L337.3 163.3 L339.4 166.8 L341.4 170.2 L343.5 170.2 L345.6 171.9 L347.7 175.4 L349.7 175.4 L351.8 178.8 L353.9 178.8 L356.0 182.2 L358.1 182.2 L360.1 182.2 L362.2 185.7 L364.3 185.7 L366.4 185.7 L368.5 187.4 L370.5 187.4 L372.6 187.4 L374.7 187.4 L376.8 187.4 L378.9 190.8 L380.9 190.8 L383.0 190.8 L385.1 190.8 L387.2 194.2 L389.2 194.2 L391.3 194.2 L393.4 194.2 L395.5 194.2 L397.6 194.2 L399.6 197.7 L401.7 197.7 L403.8 197.7 L405.9 197.7 L408.0 197.7 L410.0 197.7 L412.1 197.7 L414.2 201.1 L416.3 201.1 L418.4 201.1 L420.4 201.1 L422.5 201.1 L424.6 201.1 L426.7 201.1 L428.7 201.1 L430.8 202.8 L432.9 202.8 L435.0 202.8 L437.1 202.8 L439.1 202.8 L441.2 202.8 L443.3 202.8 L445.4 202.8 L447.5 202.8 L449.5 202.8 L451.6 206.3 L453.7 206.3 L455.8 206.3 L457.8 206.3 L459.9 206.3 L462.0 206.3 L464.1 206.3 L466.2 206.3 L468.2 206.3 L470.3 206.3 L472.4 206.3 L474.5 206.3 L476.6 206.3 L478.6 209.7 L480.7 209.7 L482.8 209.7 L484.9 209.7 L487.0 209.7 L489.0 209.7 L491.1 209.7 L493.2 209.7 L495.3 209.7 L497.3 209.7 L499.4 209.7 L501.5 209.7 L503.6 209.7 L505.7 209.7 L507.7 209.7 L509.8 209.7 L511.9 209.7 L514.0 209.7 L516.1 209.7 L518.1 213.1 L520.2 213.1 L522.3 213.1 L524.4 213.1 L526.5 213.1 L528.5 213.1 L530.6 213.1 L532.7 213.1 L534.8 213.1 L536.8 213.1 L538.9 213.1 L541.0 213.1 L543.1 213.1 L545.2 213.1 L547.2 213.1 L549.3 213.1 L551.4 213.1 L553.5 213.1 L555.6 213.1 L557.6 213.1 L559.7 213.1 L561.8 213.1 L563.9 213.1 L565.9 213.1 L568.0 213.1 L570.1 213.1 L572.2 213.1 L574.3 213.1 L576.3 213.1 L578.4 213.1 L580.5 213.1 L582.6 213.1 L584.7 216.6 L586.7 216.6 L588.8 216.6 L590.9 216.6 L593.0 216.6 L595.1 216.6 L597.1 216.6 L599.2 216.6 L601.3 216.6 L603.4 216.6 L605.4 216.6 L607.5 216.6 L609.6 216.6 L611.7 216.6 L613.8 216.6 L615.8 216.6 L617.9 216.6 L620.0 216.6"/><text x="40.0" y="240" text-anchor="middle">0 min</text><text x="164.7" y="240" text-anchor="middle">5 min</text><text x="289.5" y="240" text-anchor="middle">10 min</text><text x="414.2" y="240" text-anchor="middle">15 min</text><text x="538.9" y="240" text-anchor="middle">20 min</text></svg></div></div>
+    <details class="tbl" open><summary>Table: peak of every sensor</summary><div class="tscroll"><table><thead><tr><th>Sensor</th><th>Peak</th><th>Room to the stop line</th></tr></thead><tbody><tr><td>Processor</td><td class="num">144 °F</td><td class="num">50 °F under</td></tr><tr><td>Graphics chip</td><td class="num">151 °F</td><td class="num">43 °F under</td></tr><tr><td>AUX sensor</td><td class="num">137 °F</td><td class="num">57 °F under</td></tr><tr><td>Always-on sensor</td><td class="num">140 °F</td><td class="num">54 °F under</td></tr><tr><td>Power chip</td><td class="num">122 °F</td><td class="num">72 °F under</td></tr><tr><td>Board</td><td class="num">120 °F</td><td class="num">74 °F under</td></tr><tr><td>Chip diode</td><td class="num">147 °F</td><td class="num">47 °F under</td></tr><tr><td>Fan control estimate</td><td class="num">144 °F</td><td class="num">50 °F under</td></tr><tr><td>Network chip</td><td class="num">124 °F</td><td class="num">70 °F under</td></tr><tr><td>NVMe drive</td><td class="num">104 °F</td><td class="num">90 °F under</td></tr></tbody></table></div></details>
+  </section>
+<section aria-label="How the model was placed">
+    <h2>Room on the box, measured with the model loaded</h2>
+    <p class="lede">On this board the processor and the graphics chip share one pool of memory, so the whole model sits in it. Lowest memory available during the run: 6.5 GB. The stop line was 3 GB and was not reached.</p>
+    <div class="place"><div class="chart"><h3>One shared pool</h3>
+      <div class="src num">On the drive: 21.7 GB model file</div>
+      <div class="flow" aria-hidden="true"><div class="wire"><i></i></div><div class="wire"><i></i></div><div class="wire"><i></i></div></div>
+      <div class="slots" style="grid-template-columns:1fr"><div class="slot sys"><div class="h"><b>Shared memory</b><span>30.3 GB usable</span></div>
+        <div class="mem reveal"><span class="fill" style="width:75.9%;--c:var(--s0)"></span></div>
+        <div class="v num">23.0 GB in use right after the load · 7.3 GB still available</div></div></div>
+      <div class="loadsec num">31.8<small>s cold load</small></div>
+      <ul class="flags"><li><code>ctx 20,480</code><span>context window, 1 slot</span></li><li><code>all layers</code><span>on the graphics chip</span></li></ul></div></div>
+  </section>
+<section aria-label="Ladder">
+    <h2>Where this sits on the ladder</h2>
+    <p class="lede">Room decides which models can live on a machine without an API. This board has 30.3 GB to share between the system and the model. Bar width is model room; the line is this model's file size.</p>
+    <div class="ladder"><div class="rung now"><div class="who">Shared memory<small>this page</small></div><div class="cap"><div class="fill" style="width:75.8%"></div><div class="tag num">30.3 GB · you are here</div></div></div></div>
+    <div class="models" style="height:30px" aria-label="Model sizes"><div class="mk" style="left:54.2%"><span class="lft" style="top:0px">4-bit file · 21.7 GB</span></div></div>
+    <p class="footnote">The model file is 21.7 GB, which is 72% of the shared memory. With it loaded and the longest conversation tested, 6.5 GB was still free at the tightest moment.</p>
+  </section>
+<section aria-label="Honest limits"><h2>Honest limits</h2><ul class="limits"><li>One conversation at a time only (concurrency 1). No crowd sweep was run, so the lane visual above shows one measured lane and the 8 and 32 lanes as not measured.</li><li>Speed only. No tool-calling or quality benchmark has been run on this model here yet.</li><li>The board normally does other work, which was paused for the test and started again after it. These numbers are the board with nothing else running.</li><li>One sweep on one day; treat differences of a few percent as noise.</li></ul></section>
+</main>
+<footer><div class="wrap">llama-benchy 0.4.0 · llama.cpp CUDA (JetPack 5 build) · numbers are computed from the result files.</div></footer>
+<script>
+(function(){
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // headline tiles count up from zero on load
+  document.querySelectorAll('[data-count]').forEach(function(el){
+    var to = parseFloat(el.dataset.count), dp = +el.dataset.dp, pre = el.dataset.pre || '', unit = el.querySelector('small');
+    var u = unit ? unit.outerHTML : '';
+    if (reduce) return;
+    var t0 = null, D = 1200;
+    function f(v){ return pre + v.toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp}) + u; }
+    function step(t){ if(t0===null) t0=t; var k=Math.min(1,(t-t0)/D), e=1-Math.pow(1-k,3); el.innerHTML=f(to*e); if(k<1) requestAnimationFrame(step); }
+    el.innerHTML = f(0); requestAnimationFrame(step);
+  });
+  // bars, dots, traces and memory fills grow when scrolled into view
+  var els = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window) || reduce) { els.forEach(function(e){ e.classList.add('in'); }); }
+  else {
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); }, {threshold:.25});
+    els.forEach(function(e){ io.observe(e); });
+  }
+  // temperature trace: crosshair + readout
+  document.querySelectorAll('svg[data-trace]').forEach(function(svg){
+    var d = JSON.parse(svg.dataset.trace), xh = svg.querySelector('.xh'), out = document.getElementById(svg.dataset.out);
+    var base = out.textContent;
+    function at(ev){
+      var r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * d.W;
+      if (x < d.L || x > d.W - d.R) { svg.classList.remove('hov'); out.textContent = base; return; }
+      var t = (x - d.L) / (d.W - d.L - d.R) * d.dur, i = 0, best = 1e9;
+      for (var j = 0; j < d.t.length; j++) { var dd = Math.abs(d.t[j] - t); if (dd < best) { best = dd; i = j; } }
+      var px = d.L + d.t[i] / d.dur * (d.W - d.L - d.R);
+      xh.setAttribute('x1', px); xh.setAttribute('x2', px); svg.classList.add('hov');
+      out.textContent = 'minute ' + (d.t[i]/60).toFixed(1) + ': ' + d.s.map(function(s){ return s.n + ' ' + s.v[i] + ' °F'; }).join(' · ');
+    }
+    svg.addEventListener('pointermove', at);
+    svg.addEventListener('pointerleave', function(){ svg.classList.remove('hov'); out.textContent = base; });
+  });
+})();
+</script>
+<script>
+const HIVE_CROWD = {"label": "measured · one conversation", "start": 1, "levels": [{"n": 1, "total": 23.9, "each": 23.9}, {"n": 8, "measured": false}, {"n": 32, "measured": false}]};
+(function(){
+  const C=HIVE_CROWD, reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const lv=C.levels, maxN=Math.max(...lv.map(l=>l.n)), live=lv.filter(l=>l.measured!==false);
+  const solo=live.find(l=>l.n===1)||live[0];
+  const lanes=document.getElementById("crowd-lanes"), seg=document.getElementById("crowd-seg");
+  const fmt=(v)=>v.toLocaleString("en-US",{minimumFractionDigits:v<100?1:0,maximumFractionDigits:v<100?2:0});
+  document.getElementById("crowd-title").textContent=`What ${maxN} at once looks like`;
+  document.getElementById("crowd-lede").textContent= live.length>1
+    ? "Each lane is one conversation. One copy of the model serves every lane, batched into the same pass through the hardware. Switch the count to see the trade: more lanes, more total output, a little less for each."
+    : `Each lane is one conversation, and the token dots move at this rig's measured speed. This run was measured one conversation at a time, so one lane is lit; the ${lv.filter(l=>l.measured===false).map(l=>l.n).join(" and ")}-at-once crowd test has not been run on this rig yet.`;
+  lanes.innerHTML=Array.from({length:maxN},(_,i)=>`<div class="crowd-lane"><i style="animation-delay:-${(i*0.37)%1.9}s"></i><i style="animation-delay:-${(i*0.37+0.95)%1.9}s"></i></div>`).join("");
+  seg.innerHTML=lv.map(l=>`<button type="button" data-n="${l.n}"${l.measured===false?' disabled title="not measured on this rig yet"':''}>${l.n}</button>`).join("");
+  const miss=lv.filter(l=>l.measured===false).map(l=>l.n);
+  if(miss.length){const n=document.getElementById("crowd-note");n.hidden=false;n.textContent=`${miss.join(" and ")} at once: not measured on this rig yet`;}
+  document.getElementById("crowd-cap").textContent=C.label;
+  let shown=0;
+  function count(el,to){
+    if(reduce){el.innerHTML=fmt(to)+"<small>tok/s</small>";shown=to;return;}
+    const from=shown,t0=performance.now();shown=to;
+    (function step(t){const k=Math.min(1,(t-t0)/900),v=from+(to-from)*(1-Math.pow(1-k,3));
+      el.innerHTML=fmt(v)+"<small>tok/s</small>";if(k<1)requestAnimationFrame(step);})(t0);
+  }
+  /* dot speed: a lane crosses in 0.9 s at 46.5 tok/s (the reference 3090 run); slower rigs cross slower, capped 0.5–6 s */
+  const dur=e=>Math.min(6,Math.max(.5,46.5/e*0.9)).toFixed(2)+"s";
+  function set(n){
+    const L=lv.find(l=>l.n===n);
+    [...lanes.children].forEach((ln,i)=>{ln.style.opacity=i<n?1:.18;
+      ln.querySelectorAll("i").forEach(d=>{d.style.display=i<n?"":"none";d.style.animationDuration=dur(L.each);});});
+    count(document.getElementById("crowd-total"),L.total);
+    document.getElementById("crowd-each").textContent=`${fmt(L.each)} tok/s each`;
+    seg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.n===n)));
+  }
+  seg.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)set(+b.dataset.n);});
+  set(C.start||live[live.length-1].n);
+})();
+</script>
+</body>
+</html>
