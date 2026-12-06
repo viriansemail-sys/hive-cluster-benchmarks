@@ -244,7 +244,7 @@ body .crowd-note{color:var(--ink)}
   <div style="min-width:0;flex:1">
     <div class="eyebrow">Hive Benchmarks · Dec 4, 2026</div>
     <h1>A 24B model on a Jetson AGX Xavier</h1>
-    <p class="sub">LFM2.5 24B-A2B, 4-bit (Q4_K_M, 14.5 GB), served by llama.cpp on the Xavier: one small 2018 developer board, every layer on its graphics chip. One run, one conversation at a time.</p>
+    <p class="sub">LFM2.5 24B-A2B, 4-bit (Q4_K_M, 14.5 GB), served by llama.cpp on the Xavier: one small 2018 developer board, every layer on its graphics chip. The speed tests ran one conversation at a time; the crowd sweep was a separate run on Dec 5, 2026 with 128 answer slots.</p>
     <div class="mline" aria-label="The machine"><span>NVIDIA Jetson AGX Xavier (2018)</span><span>32 GB memory shared by the processor and the graphics chip</span><span>8 Carmel ARM cores</span><span>JetPack 5 · CUDA 11.4</span><span>2 TB NVMe drive</span></div>
   </div></div></header>
 <main class="wrap" id="results">
@@ -258,14 +258,14 @@ body .crowd-note{color:var(--ink)}
   </section>
 
   <section aria-label="Conversations at once" id="crowd">
-  <h2 id="crowd-title">What 32 at once looks like</h2>
-  <p class="lede" id="crowd-lede"></p>
+  <h2 id="crowd-title">What 128 at once looks like</h2>
+  <p class="lede" id="crowd-lede">Each lane is one conversation. One copy of the model serves every lane, batched into the same pass through the hardware. Switch the count to see the trade: more lanes, more total output, far less for each, and a longer wait for the first word.</p>
   <div class="crowd-box">
     <div class="crowd-lanes" id="crowd-lanes" aria-hidden="true"></div>
     <div class="crowd-meter">
-      <div class="crowd-big num" id="crowd-total">0<small>tok/s</small></div>
-      <div class="crowd-cap" id="crowd-cap"></div>
-      <div class="crowd-each" id="crowd-each"></div>
+      <div class="crowd-big num" id="crowd-total">109<small>tok/s</small></div>
+      <div class="crowd-cap" id="crowd-cap">best one-second total · no history</div>
+      <div class="crowd-each" id="crowd-each">0.6 tok/s each</div>
       <div class="crowd-seg" id="crowd-seg" role="group" aria-label="Conversations at once"></div>
       <div class="crowd-note" id="crowd-note" hidden></div>
     </div>
@@ -308,7 +308,12 @@ body .crowd-note{color:var(--ink)}
     <div class="models" style="height:30px" aria-label="Model sizes"><div class="mk" style="left:36.2%"><span class="lft" style="top:0px">4-bit file · 14.5 GB</span></div></div>
     <p class="footnote">The model file is 14.5 GB, which is 48% of the shared memory. With it loaded and the longest conversation tested, 13.0 GB was still free at the tightest moment.</p>
   </section>
-<section aria-label="Tool calling sample">
+<section aria-label="Many conversations at once">
+    <h2>Many conversations at once</h2>
+    <p class="lede">From the separate crowd run on Dec 5, 2026: 128 answer slots, a 512-token prompt and no history, 3 runs per level, median shown. The lane visual above shows these same figures.</p>
+    <details class="tbl" open><summary>Table: the crowd sweep, level by level (median)</summary><div class="tscroll"><table><thead><tr><th>Conversations at once</th><th>Best one-second total, tok/s</th><th>Tok/s each</th><th>Wait for the first word, s</th></tr></thead><tbody><tr><td>1 at once</td><td class="num">33</td><td class="num">33.0</td><td class="num">2</td></tr><tr><td>8 at once</td><td class="num">51</td><td class="num">6.0</td><td class="num">12</td></tr><tr><td>32 at once</td><td class="num">81</td><td class="num">1.9</td><td class="num">36</td></tr><tr><td>64 at once</td><td class="num">85</td><td class="num">1.0</td><td class="num">64</td></tr><tr><td>128 at once</td><td class="num">109</td><td class="num">0.6</td><td class="num">120</td></tr></tbody></table></div></details>
+  </section>
+  <section aria-label="Tool calling sample">
     <h2>Tool calling, a sample</h2>
     <p class="lede">On Dec 5, 2026 the same model build on the same board answered a sample of the Berkeley Function-Calling Leaderboard, version 4 (BFCL v4): 5 of its categories, the first 20 questions of each, 100 in all, one try each, using the model's own tool-call format, with its thinking left on, at temperature 0 and with up to 4,096 answer tokens. It got <b>82 of 100</b> right. Each question took a median of 7.3 s; the whole sample took 15 minutes. The hottest sensor during the sample was the graphics chip at 180 °F, and the lowest free memory was 13.0 GB.</p>
     <div class="charts"><div class="chart"><h3>Right answers by category</h3><p class="u">share of 20 questions right · higher is better</p><div class="row"><div class="t">Say no when no function fits</div><div class="bars reveal"><div class="bar" style="width:95.0%;--c:var(--s0)" title="19 of 20 right (95%), BFCL category irrelevance"><span class="fill"></span><em class="num"><b>19/20</b>95%</em></div></div></div><div class="row"><div class="t">Pick the right function from several</div><div class="bars reveal"><div class="bar" style="width:90.0%;--c:var(--s0)" title="18 of 20 right (90%), BFCL category multiple"><span class="fill"></span><em class="num"><b>18/20</b>90%</em></div></div></div><div class="row"><div class="t">One function, one call</div><div class="bars reveal"><div class="bar" style="width:80.0%;--c:var(--s0)" title="16 of 20 right (80%), BFCL category simple_python"><span class="fill"></span><em class="num"><b>16/20</b>80%</em></div></div></div><div class="row"><div class="t">Several calls to one function at once</div><div class="bars reveal"><div class="bar" style="width:75.0%;--c:var(--s0)" title="15 of 20 right (75%), BFCL category parallel"><span class="fill"></span><em class="num"><b>15/20</b>75%</em></div></div></div><div class="row"><div class="t">Several calls to several functions</div><div class="bars reveal"><div class="bar" style="width:70.0%;--c:var(--s0)" title="14 of 20 right (70%), BFCL category parallel_multiple"><span class="fill"></span><em class="num"><b>14/20</b>70%</em></div></div></div><div class="callout">This is a sample, not a BFCL score. BFCL&#x27;s own overall figure is built from all of its categories, including the ones not run here, so it is not a score for this sample and is left off this page. Not measured: BFCL&#x27;s other categories, among them the live (user-written) questions, the multi-turn conversations and the web-search, memory and format tests, and the other Python, Java and JavaScript sets.</div></div></div>
@@ -356,22 +361,19 @@ body .crowd-note{color:var(--ink)}
 })();
 </script>
 <script>
-const HIVE_CROWD = {"label": "best one-second total · no history", "start": 128, "levels": [{"n": 1, "total": 33, "each": 33.0}, {"n": 8, "total": 51, "each": 6.0}, {"n": 32, "total": 81, "each": 1.9}, {"n": 64, "total": 85, "each": 1.0}, {"n": 128, "total": 109, "each": 0.6}]};
+const HIVE_CROWD = {"label": "best one-second total · no history", "start": 128, "levels": [{"n": 1, "total": 33.0, "each": 32.969, "total_txt": "33", "each_txt": "33.0"}, {"n": 8, "total": 51.0, "each": 6.048, "total_txt": "51", "each_txt": "6.0"}, {"n": 32, "total": 81.0, "each": 1.95, "total_txt": "81", "each_txt": "1.9"}, {"n": 64, "total": 85.0, "each": 0.991, "total_txt": "85", "each_txt": "1.0"}, {"n": 128, "total": 109.0, "each": 0.551, "total_txt": "109", "each_txt": "0.6"}]};
 (function(){
   const C=HIVE_CROWD, reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const lv=C.levels, maxN=Math.max(...lv.map(l=>l.n)), live=lv.filter(l=>l.measured!==false);
   const solo=live.find(l=>l.n===1)||live[0];
   const lanes=document.getElementById("crowd-lanes"), seg=document.getElementById("crowd-seg");
   const fmt=(v)=>v.toLocaleString("en-US",{minimumFractionDigits:v<100?1:0,maximumFractionDigits:v<100?2:0});
-  document.getElementById("crowd-title").textContent=`What ${maxN} at once looks like`;
-  document.getElementById("crowd-lede").textContent= live.length>1
-    ? "Each lane is one conversation. One copy of the model serves every lane, batched into the same pass through the hardware. Switch the count to see the trade: more lanes, more total output, far less for each, and a longer wait for the first word."
-    : `Each lane is one conversation, and the token dots move at this rig's measured speed. This run was measured one conversation at a time, so one lane is lit; the ${lv.filter(l=>l.measured===false).map(l=>l.n).join(" and ")}-at-once crowd test has not been run on this rig yet.`;
+  /* heading, lede, caption and note are written into the HTML; the heading names the largest level MEASURED */
+  const maxM=Math.max(...live.map(l=>l.n));
+  document.getElementById("crowd-title").textContent= maxM===1 ? "What one conversation at a time looks like" : `What ${maxM} at once looks like`;
   lanes.innerHTML=Array.from({length:maxN},(_,i)=>`<div class="crowd-lane"><i style="animation-delay:-${(i*0.37)%1.9}s"></i><i style="animation-delay:-${(i*0.37+0.95)%1.9}s"></i></div>`).join("");
   seg.innerHTML=lv.map(l=>`<button type="button" data-n="${l.n}"${l.measured===false?' disabled title="not measured on this rig yet"':''}>${l.n}</button>`).join("");
-  const miss=lv.filter(l=>l.measured===false).map(l=>l.n);
-  if(miss.length){const n=document.getElementById("crowd-note");n.hidden=false;n.textContent=`${miss.join(" and ")} at once: not measured on this rig yet`;}
-  document.getElementById("crowd-cap").textContent=C.label;
+
   let shown=0;
   function count(el,to){
     if(reduce){el.innerHTML=fmt(to)+"<small>tok/s</small>";shown=to;return;}
@@ -385,8 +387,9 @@ const HIVE_CROWD = {"label": "best one-second total · no history", "start": 128
     const L=lv.find(l=>l.n===n);
     [...lanes.children].forEach((ln,i)=>{ln.style.opacity=i<n?1:.18;
       ln.querySelectorAll("i").forEach(d=>{d.style.display=i<n?"":"none";d.style.animationDuration=dur(L.each);});});
-    count(document.getElementById("crowd-total"),L.total);
-    document.getElementById("crowd-each").textContent=`${fmt(L.each)} tok/s each`;
+    if(L.total_txt!==undefined){document.getElementById("crowd-total").innerHTML=L.total_txt+"<small>tok/s</small>";shown=L.total;}  /* the given string, never re-rounded */
+    else count(document.getElementById("crowd-total"),L.total);
+    document.getElementById("crowd-each").textContent=`${L.each_txt!==undefined?L.each_txt:fmt(L.each)} tok/s each`;
     seg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.n===n)));
   }
   seg.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)set(+b.dataset.n);});

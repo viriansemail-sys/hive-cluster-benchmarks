@@ -264,16 +264,16 @@ body .crowd-note{color:var(--ink)}
   </section>
 
   <section aria-label="Conversations at once" id="crowd">
-  <h2 id="crowd-title">What 32 at once looks like</h2>
-  <p class="lede" id="crowd-lede"></p>
+  <h2 id="crowd-title">What one conversation at a time looks like</h2>
+  <p class="lede" id="crowd-lede">Only one conversation at a time was measured on this run. Each lane is one conversation, and the token dots move at the measured speed; the 8 and 32 at once lanes are shown as not measured.</p>
   <div class="crowd-box">
     <div class="crowd-lanes" id="crowd-lanes" aria-hidden="true"></div>
     <div class="crowd-meter">
-      <div class="crowd-big num" id="crowd-total">0<small>tok/s</small></div>
-      <div class="crowd-cap" id="crowd-cap"></div>
-      <div class="crowd-each" id="crowd-each"></div>
+      <div class="crowd-big num" id="crowd-total">8.90<small>tok/s</small></div>
+      <div class="crowd-cap" id="crowd-cap">measured · one conversation</div>
+      <div class="crowd-each" id="crowd-each">8.90 tok/s each</div>
       <div class="crowd-seg" id="crowd-seg" role="group" aria-label="Conversations at once"></div>
-      <div class="crowd-note" id="crowd-note" hidden></div>
+      <div class="crowd-note" id="crowd-note">8 and 32 at once: not measured on this rig yet</div>
     </div>
   </div>
 </section>
@@ -317,22 +317,19 @@ body .crowd-note{color:var(--ink)}
 </main>
 <footer><div class="wrap">llama-benchy 0.4.0 · llama.cpp ROCm b1341 (Lemonade SDK build) · numbers are medians of 3 runs, computed from the result files.</div></footer>
 <script>
-const HIVE_CROWD = {"label": "measured · one conversation", "start": 1, "levels": [{"n": 1, "total": 8.9, "each": 8.9}, {"n": 8, "measured": false}, {"n": 32, "measured": false}]};
+const HIVE_CROWD = {"label": "measured · one conversation", "start": 1, "levels": [{"n": 1, "total": 8.902239080399934, "each": 8.902239080399934, "total_txt": "8.90", "each_txt": "8.90"}, {"n": 8, "measured": false}, {"n": 32, "measured": false}]};
 (function(){
   const C=HIVE_CROWD, reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const lv=C.levels, maxN=Math.max(...lv.map(l=>l.n)), live=lv.filter(l=>l.measured!==false);
   const solo=live.find(l=>l.n===1)||live[0];
   const lanes=document.getElementById("crowd-lanes"), seg=document.getElementById("crowd-seg");
   const fmt=(v)=>v.toLocaleString("en-US",{minimumFractionDigits:v<100?1:0,maximumFractionDigits:v<100?2:0});
-  document.getElementById("crowd-title").textContent=`What ${maxN} at once looks like`;
-  document.getElementById("crowd-lede").textContent= live.length>1
-    ? "Each lane is one conversation. One copy of the model serves every lane, batched into the same pass through the hardware. Switch the count to see the trade: more lanes, more total output, a little less for each."
-    : `Each lane is one conversation, and the token dots move at this rig's measured speed. This run was measured one conversation at a time, so one lane is lit; the ${lv.filter(l=>l.measured===false).map(l=>l.n).join(" and ")}-at-once crowd test has not been run on this rig yet.`;
+  /* heading, lede, caption and note are written into the HTML; the heading names the largest level MEASURED */
+  const maxM=Math.max(...live.map(l=>l.n));
+  document.getElementById("crowd-title").textContent= maxM===1 ? "What one conversation at a time looks like" : `What ${maxM} at once looks like`;
   lanes.innerHTML=Array.from({length:maxN},(_,i)=>`<div class="crowd-lane"><i style="animation-delay:-${(i*0.37)%1.9}s"></i><i style="animation-delay:-${(i*0.37+0.95)%1.9}s"></i></div>`).join("");
   seg.innerHTML=lv.map(l=>`<button type="button" data-n="${l.n}"${l.measured===false?' disabled title="not measured on this rig yet"':''}>${l.n}</button>`).join("");
-  const miss=lv.filter(l=>l.measured===false).map(l=>l.n);
-  if(miss.length){const n=document.getElementById("crowd-note");n.hidden=false;n.textContent=`${miss.join(" and ")} at once: not measured on this rig yet`;}
-  document.getElementById("crowd-cap").textContent=C.label;
+
   let shown=0;
   function count(el,to){
     if(reduce){el.innerHTML=fmt(to)+"<small>tok/s</small>";shown=to;return;}
@@ -346,8 +343,9 @@ const HIVE_CROWD = {"label": "measured · one conversation", "start": 1, "levels
     const L=lv.find(l=>l.n===n);
     [...lanes.children].forEach((ln,i)=>{ln.style.opacity=i<n?1:.18;
       ln.querySelectorAll("i").forEach(d=>{d.style.display=i<n?"":"none";d.style.animationDuration=dur(L.each);});});
-    count(document.getElementById("crowd-total"),L.total);
-    document.getElementById("crowd-each").textContent=`${fmt(L.each)} tok/s each`;
+    if(L.total_txt!==undefined){document.getElementById("crowd-total").innerHTML=L.total_txt+"<small>tok/s</small>";shown=L.total;}  /* the given string, never re-rounded */
+    else count(document.getElementById("crowd-total"),L.total);
+    document.getElementById("crowd-each").textContent=`${L.each_txt!==undefined?L.each_txt:fmt(L.each)} tok/s each`;
     seg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.n===n)));
   }
   seg.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)set(+b.dataset.n);});

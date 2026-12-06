@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark"><title>Qwen2.5 7B abliterated on one desktop with two RTX 3090s · Hive Benchmarks</title>
+<script>document.documentElement.classList.add('js')</script>
+<style>
+/* Beeswax & Ink by day, Lantern by night (follows the OS light/dark setting). Hive Beeswax & Ink standard */
+@font-face{font-family:"DM Serif Display";src:url("fonts/DMSerifDisplay-normal-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url("fonts/InstrumentSans-normal-400-700.woff2") format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("fonts/JetBrainsMono-normal-400-700.woff2") format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url("fonts/InstrumentSerif-normal-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Hanken Grotesk";src:url("fonts/HankenGrotesk-normal-400-700.woff2") format("woff2");font-weight:400 700;font-display:swap}
+/*light*/
+:root{
+  --f-display:"DM Serif Display",Georgia,serif; --f-ui:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --display:var(--f-display); --body:var(--f-ui); --mono:var(--f-mono);
+  color-scheme:light;
+
+  --bg:#f4e9d3; --ink:#22170b; --mute:#5f4826; --card:#fffbf2; --line:#e2d0aa; --shadow:0 6px 18px rgba(90,60,20,.10);
+  --accent:#704600; --chip-bg:#ecdfc3; --chip-ink:#4e3a1e; --track:#ecdfc3;
+  --bar-bg:#1f150b; --bar-line:#c98a2a; --bar-ink:#f2c14e; --bar-mute:#d6bd8e;
+  --ok-ink:#285f15; --ok-bg:#dcebcb; --hot:#942a1f; --hot-bg:#f8dcd5; --warn-ink:#8d4a06;
+  --s0:#2a6fb8; --s1:#b8461b; --s2:#7a45a8; --ring:#7a3f00;
+  --comb-op:.10; --comb-mask:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.6));
+  --page-glow:none; --comb-img:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2728%27%20height%3D%2749%27%20viewBox%3D%270%200%2028%2049%27%3E%3Cpath%20fill%3D%27%23a87a2c%27%20d%3D%27M13.99%209.25l13%207.5v15l-13%207.5L1%2031.75v-15l12.99-7.5zM3%2017.9v12.7l10.99%206.34%2011-6.35V17.9l-11-6.34L3%2017.9zM0%2015l12.98-7.5V0h-2v6.35L0%2012.69v2.3zm0%2018.5L12.98%2041v8h-2v-6.85L0%2035.81v-2.3zM15%200v7.5L27.99%2015H28v-2.31h-.01L17%206.35V0h-2zm0%2049v-8l12.99-7.5H28v2.31h-.01L17%2042.15V49h-2z%27/%3E%3C/svg%3E");
+}
+/*dark*/
+@media (prefers-color-scheme:dark){:root{
+  --f-display:"Instrument Serif",Georgia,serif; --f-ui:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+
+  --bg:#2a2119; --ink:#f4ebdb; --mute:#c7b392; --card:rgba(255,244,222,.075); --line:rgba(255,226,170,.15); --shadow:0 10px 24px rgba(0,0,0,.22);
+  --accent:#f2c14e; --chip-bg:rgba(255,244,222,.07); --chip-ink:#e9dcc4; --track:rgba(255,244,222,.10);
+  --bar-bg:#231b14; --bar-line:#c98a2a; --bar-ink:#f8efe0; --bar-mute:#cbb593;
+  --ok-ink:#b8e993; --ok-bg:rgba(155,219,106,.15); --hot:#ffaba0; --hot-bg:rgba(255,122,107,.16); --warn-ink:#ffbf6b;
+  --s0:#4f94e0; --s1:#da6a32; --s2:#a878d8; --ring:#f2c14e;
+  --comb-op:.07; --comb-mask:radial-gradient(120% 70% at 50% 0%,#000 0%,rgba(0,0,0,.4) 60%,rgba(0,0,0,.25) 100%);
+  --page-glow:radial-gradient(420px 260px at 50% -40px,rgba(242,193,78,.16),transparent 70%); --comb-img:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2728%27%20height%3D%2749%27%20viewBox%3D%270%200%2028%2049%27%3E%3Cpath%20fill%3D%27%23f2c14e%27%20d%3D%27M13.99%209.25l13%207.5v15l-13%207.5L1%2031.75v-15l12.99-7.5zM3%2017.9v12.7l10.99%206.34%2011-6.35V17.9l-11-6.34L3%2017.9zM0%2015l12.98-7.5V0h-2v6.35L0%2012.69v2.3zm0%2018.5L12.98%2041v8h-2v-6.85L0%2035.81v-2.3zM15%200v7.5L27.99%2015H28v-2.31h-.01L17%206.35V0h-2zm0%2049v-8l12.99-7.5H28v2.31h-.01L17%2042.15V49h-2z%27/%3E%3C/svg%3E");
+}}
+/*end*/
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:16px;line-height:1.55;position:relative;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:var(--page-glow)}
+.comb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:var(--comb-op);-webkit-mask-image:var(--comb-mask);mask-image:var(--comb-mask);
+  background:var(--comb-img) top left/28px 49px repeat}
+.skip{position:absolute;left:-999px;top:8px;background:var(--bar-bg);color:var(--bar-ink);padding:8px 12px;border-radius:8px;z-index:10}
+.skip:focus{left:8px}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:16px;position:relative;z-index:1}
+.top{background:var(--bar-bg);border-bottom:2px solid var(--bar-line);position:relative;z-index:1;overflow:hidden}
+.top::before{content:"";position:absolute;inset:0;background:url("honeycomb.svg") top right/300px 300px repeat;opacity:.10;pointer-events:none}
+.top .wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding-block:28px 26px}
+.badge{width:96px;height:96px;border-radius:50%;box-shadow:0 0 0 2px #c98a2a,0 4px 18px rgba(0,0,0,.45);flex:none;object-fit:cover}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--bar-mute)}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(32px,5.6vw,56px);line-height:1.04;margin:6px 0 8px;color:var(--bar-ink);text-wrap:balance}
+.sub{color:var(--bar-mute);max-width:64ch;margin:0}
+.mline{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.mline span{font-family:var(--mono);font-size:11.5px;padding:3px 9px;border-radius:999px;border:1px solid rgba(201,138,42,.45);color:var(--bar-mute)}
+main{display:flex;flex-direction:column;gap:56px;padding-block:40px 64px}
+h2{font-family:var(--display);font-weight:400;font-size:clamp(26px,3.4vw,34px);line-height:1.1;margin:0 0 6px;color:var(--ink);text-wrap:balance}
+h3{font-family:var(--display);font-weight:400}
+.lede{color:var(--mute);margin:0 0 22px;max-width:68ch}
+.num{font-variant-numeric:tabular-nums}
+code{font-family:var(--mono);font-size:.88em;background:var(--chip-bg);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
+section{animation:rise .34s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.method{font-family:var(--mono);font-size:12.5px;line-height:1.55;color:var(--ink);background:var(--chip-bg);border-left:2px solid #c98a2a;border-radius:4px 10px 10px 4px;padding:10px 14px;margin:0}
+.chip{font-family:var(--mono);font-size:11.5px;padding:3px 9px;border-radius:999px;background:var(--chip-bg);color:var(--chip-ink);border:1px solid var(--line);white-space:nowrap}
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-top:3px solid #c98a2a;border-radius:12px;padding:14px 16px;box-shadow:var(--shadow);min-width:0}
+.tile .v{font-family:var(--display);font-size:clamp(34px,4.6vw,48px);line-height:1;color:var(--accent)}
+.tile .v small{font-family:var(--f-ui);font-size:.34em;color:var(--mute);font-weight:500;margin-left:5px}
+.tile .k{color:var(--mute);font-size:13.5px;margin-top:8px}
+.tile .k b{color:var(--ink);font-weight:600}
+.tile .g{margin-top:6px;font-family:var(--mono);font-size:12px;color:var(--ink)}
+/* charts */
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;color:var(--ink);margin:0 0 14px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);min-width:0}
+.chart h3{margin:0 0 2px;font-size:24px}
+.chart p.u{margin:0 0 14px;color:var(--mute);font-size:13px}
+.row{display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center;margin-bottom:12px}
+.row .t{font-family:var(--mono);font-size:11px;color:var(--mute);line-height:1.3}
+.bars{display:grid;gap:2px;padding-right:84px}
+.bar{height:15px;position:relative;min-width:3px}
+.bar .fill{position:absolute;inset:0;background:var(--c);border-radius:0 4px 4px 0;transform-origin:left center}
+.js .reveal .fill{transform:scaleX(0);transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.js .reveal.in .fill{transform:scaleX(1)}
+.js .reveal .bar:nth-child(2) .fill{transition-delay:.08s}.js .reveal .bar:nth-child(3) .fill{transition-delay:.16s}
+.bar em{position:absolute;left:calc(100% + 7px);top:50%;transform:translateY(-50%);font-style:normal;font-family:var(--mono);font-size:11.5px;white-space:nowrap;color:var(--ink)}
+.bar em b{font-weight:700;margin-right:4px}
+.callout{margin-top:10px;font-size:13px;color:var(--ink);background:var(--chip-bg);border-radius:8px;padding:9px 11px}
+details.tbl{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px}
+details.tbl summary{cursor:pointer;font-family:var(--mono);font-size:12.5px;color:var(--ink);min-height:28px;display:flex;align-items:center}
+.tscroll{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:6px 10px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:600;font-family:var(--mono);font-size:11.5px}
+td{font-family:var(--mono);font-size:12px}
+/* temps */
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 12px;box-shadow:var(--shadow);min-width:0}
+.panel h3{margin:0 0 4px;font-size:22px;display:flex;align-items:center;gap:8px}
+.panel svg{width:100%;height:auto;display:block;touch-action:pan-y}
+.panel svg text{font-family:var(--f-mono);font-size:10.5px;fill:var(--mute)}
+.panel svg .lbl{fill:var(--ink);font-weight:700}
+.panel svg .grid{stroke:var(--line);stroke-width:1}
+.panel svg .stop{stroke:var(--hot);stroke-width:1.5;stroke-dasharray:5 4}
+.panel svg .stoplbl{fill:var(--hot);font-weight:700}
+.panel svg .band{fill:var(--track);opacity:.7}
+.panel svg .ln{stroke:var(--c);stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.js .panel svg.reveal .ln{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.8s ease-out}
+.js .panel svg.reveal.in .ln{stroke-dashoffset:0}
+.panel svg .xh{stroke:var(--mute);stroke-width:1;opacity:0}
+.panel svg.hov .xh{opacity:1}
+.readout{font-family:var(--mono);font-size:11.5px;color:var(--ink);min-height:18px;margin:4px 0 0}
+.peaks{display:grid;gap:6px;margin-top:12px}
+.pkrow{display:grid;grid-template-columns:150px 1fr 170px;gap:10px;align-items:center;font-family:var(--mono);font-size:11.5px}
+.pkrow .nm{color:var(--ink);overflow-wrap:anywhere}
+.pkrow .vv{text-align:right;color:var(--ink)}.pkrow .vv span{color:var(--mute)}
+.strip{position:relative;height:14px;background:var(--track);border-radius:7px}
+.strip .dot{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--c,#c98a2a);box-shadow:0 0 0 2px var(--card)}
+.js .strip.reveal .dot{transform:scale(0);transition:transform .45s cubic-bezier(.2,.7,.2,1.4) .1s}
+.js .strip.reveal.in .dot{transform:scale(1)}
+.strip .stp{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--hot)}
+.scale{display:grid;grid-template-columns:150px 1fr 170px;gap:10px;font-family:var(--mono);font-size:10.5px;color:var(--mute)}
+.scale div{display:flex;justify-content:space-between}
+.ok{color:var(--ok-ink);background:var(--ok-bg);padding:1px 8px;border-radius:999px}
+.note{font-size:13px;color:var(--ink);background:var(--chip-bg);border-radius:8px;padding:9px 11px;margin:10px 0 0}
+/* placement */
+.place{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+.src{font-family:var(--mono);font-size:12px;text-align:center;background:var(--chip-bg);border:1px dashed #c98a2a;border-radius:10px;padding:8px}
+.flow{display:flex;justify-content:center;gap:28%;height:30px}
+.flow .wire{width:8px;height:100%;border-radius:4px;background:var(--track);position:relative;overflow:hidden}
+.flow .wire i{position:absolute;left:0;right:0;height:12px;border-radius:4px;background:#c98a2a;top:-14px;animation:flowv 1.6s linear 5 both}
+.flow .wire:nth-child(2) i{animation-delay:-.5s}.flow .wire:nth-child(3) i{animation-delay:-1s}
+@keyframes flowv{from{top:-14px}to{top:100%}}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.slot{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);min-width:0}
+.slot.sys{grid-column:1/-1}
+.slot .h{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:11.5px;color:var(--mute)}
+.slot .h b{color:var(--ink);font-family:var(--f-ui);font-size:14px}
+.mem{height:16px;background:var(--track);border-radius:4px;overflow:hidden;margin:8px 0 4px;position:relative}
+.mem .fill{position:absolute;inset:0 auto 0 0;background:var(--c);border-radius:0 4px 4px 0;transform-origin:left center}
+.slot .v{font-family:var(--mono);font-size:12px;color:var(--ink)}
+.flags{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:5px;font-size:13.5px}
+.flags li{display:grid;grid-template-columns:minmax(0,150px) 1fr;gap:10px}
+.flags code{justify-self:start}
+.loadsec{font-family:var(--display);font-size:34px;line-height:1;color:var(--accent);margin:12px 0 0}
+.loadsec small{font-family:var(--f-ui);font-size:14px;color:var(--mute);margin-left:5px}
+/* ladder */
+.ladder{display:grid;gap:10px}
+.rung{display:grid;grid-template-columns:170px 1fr;gap:14px;align-items:center}
+.rung .who{font-family:var(--display);font-size:19px;line-height:1.15}.rung .who small{display:block;font-family:var(--mono);font-size:11px;color:var(--mute)}
+.cap{position:relative;height:36px;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.cap .fill{position:absolute;inset:0 auto 0 0;background:rgba(201,138,42,.18);border-right:2px solid #c98a2a}
+.rung.now .cap{border-color:#c98a2a}.rung.now .fill{background:rgba(201,138,42,.34)}
+.cap .tag{position:absolute;top:50%;transform:translateY(-50%);left:10px;font-family:var(--mono);font-size:11.5px;color:var(--ink);white-space:nowrap}
+.models{position:relative;margin-left:184px;margin-top:6px}
+.mk{position:absolute;top:0;bottom:0;border-left:2px dashed var(--mute)}
+.mk span{position:absolute;left:6px;font-family:var(--mono);font-size:11px;white-space:nowrap;color:var(--ink);line-height:1.3}
+.mk span.lft{left:auto;right:8px;text-align:right}
+@media (max-width:640px){.rung{grid-template-columns:104px 1fr}.models{margin-left:118px}}
+/* repeat */
+.kit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.kv{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:5px;font-size:13.5px}
+.kv li{display:flex;justify-content:space-between;gap:12px;border-top:1px dashed var(--line);padding-top:4px}
+.kv li span:first-child{color:var(--mute)}.kv li span:last-child{font-family:var(--mono);font-size:12.5px;text-align:right;overflow-wrap:anywhere;min-width:0}
+pre.cmd{margin:8px 0 14px;background:var(--chip-bg);color:var(--ink);border-left:2px solid #c98a2a;border-radius:4px 10px 10px 4px;padding:10px 14px;font-family:var(--mono);font-size:12px;line-height:1.6;overflow-x:auto;white-space:pre;max-width:100%}
+.steps{margin:0;padding-left:20px;display:grid;gap:6px;max-width:80ch}
+.scripts{display:grid;gap:10px}
+details.src-file{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-width:0}
+details.src-file summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;min-height:28px}
+details.src-file summary b{font-family:var(--mono);font-size:13px}
+details.src-file summary span{color:var(--mute);font-size:13.5px}
+details.src-file pre{margin:10px 0 4px;max-height:520px;overflow:auto;background:var(--chip-bg);border-radius:8px;padding:10px 12px;font-family:var(--mono);font-size:11.5px;line-height:1.5;white-space:pre}
+.limits{margin:0;padding-left:20px;display:grid;gap:8px;max-width:84ch}
+.footnote{font-size:13px;color:var(--mute);max-width:90ch}
+.tl{list-style:none;margin:0;padding:0;border-left:2px solid var(--line);margin-left:6px}
+.tl li{position:relative;padding:0 0 14px 22px;font-size:14.5px}
+.tl li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid #c98a2a}
+.tl time{font-family:var(--mono);font-size:12px;color:var(--mute);display:block}
+footer{border-top:1px solid var(--line);background:transparent;position:relative;z-index:1}
+footer .wrap{padding-block:18px 40px;font-family:var(--mono);font-size:11.5px;line-height:1.7;color:var(--mute);overflow-wrap:anywhere}
+/* lane-visual overrides (widget CSS is appended after this block, so use higher specificity) */
+body .crowd-box{box-shadow:var(--shadow);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+body .crowd-lane{background:var(--track)}
+body .crowd-lane i{background:#c98a2a;box-shadow:0 0 8px rgba(201,138,42,.7);animation-iteration-count:8}
+body .crowd-big{font-weight:400;color:var(--accent)}
+body .crowd-seg button{min-width:44px;min-height:36px}
+body .crowd-seg button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+body .crowd-seg button:disabled{color:var(--mute);opacity:.6}
+body .crowd-note{color:var(--ink)}
+@media (max-width:900px){
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .charts,.kit{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .badge{width:72px;height:72px}
+  .row{grid-template-columns:1fr;gap:4px}
+  .tile .v{font-size:34px}
+  .pkrow,.scale{grid-template-columns:1fr 132px}
+  .pkrow .nm{grid-column:1/-1}
+  .scale div:first-child{display:none}
+  .flags li{grid-template-columns:1fr;gap:2px}
+}
+@media (prefers-reduced-motion:reduce){
+  section,.flow .wire i{animation:none!important}
+  .flow .wire i{top:40%}
+  .js .reveal .fill,.js .panel svg.reveal .ln,.js .strip.reveal .dot{transition:none!important;transform:none!important;stroke-dashoffset:0!important}
+  body .crowd-lane i{animation:none!important;left:40%}
+}
+
+/* ---- lane visual (crowd-) ---- */
+.crowd-box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:18px;align-items:center}
+.crowd-lanes{display:grid;gap:4px;min-width:0}
+.crowd-lane{height:5px;border-radius:3px;background:rgba(255,209,102,.12);position:relative;overflow:hidden;transition:opacity .4s}
+.crowd-lane i{position:absolute;top:0;bottom:0;width:18px;border-radius:3px;background:var(--accent);box-shadow:0 0 8px var(--accent);left:-20px;animation:crowdflow linear infinite}
+@keyframes crowdflow{from{left:-20px}to{left:100%}}
+.crowd-meter{text-align:center}
+.crowd-big{font-family:var(--display);font-weight:700;font-size:56px;line-height:1;color:var(--accent)}
+.crowd-big small{font-size:16px;color:var(--mute);font-weight:500;margin-left:4px}
+.crowd-cap{font-family:var(--mono);font-size:11px;color:var(--mute);margin-top:6px}
+.crowd-each{font-family:var(--mono);font-size:12px;color:var(--ink);margin-top:10px}
+.crowd-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-top:12px}
+.crowd-seg button{background:none;border:0;color:var(--mute);font:600 12px var(--mono);padding:6px 12px;cursor:pointer}
+.crowd-seg button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+.crowd-seg button:disabled{cursor:not-allowed;opacity:.4;text-decoration:line-through}
+.crowd-note{font-family:var(--mono);font-size:11px;color:var(--mute);margin-top:10px;line-height:1.4}
+@media (max-width:900px){.crowd-box{grid-template-columns:1fr}}
+@media (max-width:520px){.crowd-big{font-size:44px}}
+@media (prefers-reduced-motion:reduce){.crowd-lane i{animation:none;left:40%}}
+</style></head>
+<body>
+<a class="skip" href="#results">Skip to results</a>
+<div class="comb" aria-hidden="true"></div>
+<header class="top"><div class="wrap">
+  <img class="badge" src="bee.png" alt="Hive AI bee badge">
+  <div style="min-width:0;flex:1">
+    <div class="eyebrow">Hive Benchmarks · Aug 3, 2026</div>
+    <h1>Qwen2.5 7B abliterated on one desktop with two RTX 3090s</h1>
+    <p class="sub">Qwen2.5-7B-Instruct abliterated, Q4_K_M: a 7-billion-parameter model with its refusals removed (abliterated). Served by Ollama (version not recorded), on one AMD Ryzen 9 9900X desktop with two RTX 3090s (24 GB each). One conversation at a time, with no history and with 4,096 and 16,384 tokens of history.</p>
+    <div class="mline" aria-label="The machine"><span>AMD Ryzen 9 9900X desktop</span><span>two NVIDIA RTX 3090 (24 GB each)</span><span>Ollama (version not recorded)</span></div>
+  </div></div></header>
+<main class="wrap" id="results">
+<section aria-label="Headline numbers">
+    <div class="tiles">
+      <div class="tile"><div class="v num" data-count="129.4" data-dp="1">129.4<small>tok/s</small></div><div class="k"><b>Writing speed, one conversation.</b> No history, 128-token answer, median of 5.</div></div>
+      <div class="tile"><div class="v num" data-count="113.1" data-dp="1">113.1<small>tok/s</small></div><div class="k"><b>Writing with 16,384 tokens of history.</b> Same answer length, a longer conversation behind it.</div></div>
+      <div class="tile"><div class="v num" data-count="2586" data-dp="0">2,586<small>tok/s</small></div><div class="k"><b>Reading speed.</b> 512-token prompt, no history.</div></div>
+      <div class="tile"><div class="v num" data-count="0.20" data-dp="2">0.20<small>s</small></div><div class="k"><b>Wait for the first word.</b> 512-token prompt, no history.</div></div>
+    </div>
+  </section>
+
+  <section aria-label="Conversations at once" id="crowd">
+  <h2 id="crowd-title">What one conversation at a time looks like</h2>
+  <p class="lede" id="crowd-lede">Only one conversation at a time was measured on this run. Each lane is one conversation, and the token dots move at the measured speed; the 8 and 32 at once lanes are shown as not measured.</p>
+  <div class="crowd-box">
+    <div class="crowd-lanes" id="crowd-lanes" aria-hidden="true"></div>
+    <div class="crowd-meter">
+      <div class="crowd-big num" id="crowd-total">129.4<small>tok/s</small></div>
+      <div class="crowd-cap" id="crowd-cap">measured · one conversation</div>
+      <div class="crowd-each" id="crowd-each">129.4 tok/s each</div>
+      <div class="crowd-seg" id="crowd-seg" role="group" aria-label="Conversations at once"></div>
+      <div class="crowd-note" id="crowd-note">8 and 32 at once: not measured on this rig yet</div>
+    </div>
+  </div>
+</section>
+
+<section aria-label="What was measured">
+    <h2>What this run measured, and what it did not</h2>
+    <p class="method">Method: llama-benchy, an early development build, through the server&#x27;s own API (end to end), a 512-token prompt and a 128-token answer, 5 runs per test, with no history and with 4,096 and 16,384 tokens of history. Bars show the median. Limits: one conversation at a time only; temperatures were not logged for this run; speed only, no quality or tool-calling test.</p>
+    <details class="tbl" open><summary>Table: measured and not measured</summary><div class="tscroll"><table><thead><tr><th>What</th><th>Status</th><th style="text-align:left">Note</th></tr></thead><tbody><tr><td>One conversation at a time</td><td><span class="ok">measured</span></td><td style="text-align:left">3 tests per run, 5 runs each</td></tr><tr><td>8 and 32 conversations at once</td><td><span class="chip">not measured</span></td><td style="text-align:left">no crowd test was run; it became part of every speed run on 2026-10-30, after this run</td></tr><tr><td>Temperatures</td><td><span class="chip">not logged</span></td><td style="text-align:left">temperatures were not logged for this run (it predates the every-sensor rule of 2026-12-02)</td></tr><tr><td>Cold load time</td><td><span class="chip">not measured</span></td><td style="text-align:left">no load timing was saved with this run</td></tr><tr><td>Memory used</td><td><span class="chip">not logged</span></td><td style="text-align:left">no memory reading was saved with this run</td></tr><tr><td>Tool calling</td><td><span class="chip">not measured</span></td><td style="text-align:left">no tool-calling test on this model on this box</td></tr><tr><td>Quality (smarts, reasoning)</td><td><span class="chip">not measured</span></td><td style="text-align:left">no quality set was run</td></tr></tbody></table></div></details>
+  </section>
+<section aria-label="Results">
+    <h2>One conversation at a time</h2>
+    <p class="lede">One run: a 512-token prompt and a 128-token answer, with no history and with 4,096 and 16,384 tokens of history already in the conversation. Bars show the median; hover a bar for the range.</p>
+    <div class="charts"><div class="chart"><h3>Writing speed</h3><p class="u">tokens per second · higher is better</p><div class="row"><div class="t">512 prompt<br>no history</div><div class="bars reveal"><div class="bar" style="width:100.0%;--c:var(--s1)" title="Ollama: 129.41, range 129.13 to 131.20, 5 runs"><span class="fill"></span><em class="num">129.4</em></div></div></div><div class="row"><div class="t">512 prompt<br>+4,096 history</div><div class="bars reveal"><div class="bar" style="width:96.5%;--c:var(--s1)" title="Ollama: 124.89, range 123.46 to 125.91, 5 runs"><span class="fill"></span><em class="num">124.9</em></div></div></div><div class="row"><div class="t">512 prompt<br>+16,384 history</div><div class="bars reveal"><div class="bar" style="width:87.4%;--c:var(--s1)" title="Ollama: 113.14, range 112.60 to 113.82, 5 runs"><span class="fill"></span><em class="num">113.1</em></div></div></div><div class="callout">With 16,384 tokens of history its writing speed changes by −13%.</div></div><div class="chart"><h3>Reading speed</h3><p class="u">tokens per second · higher is better</p><div class="row"><div class="t">512 prompt<br>no history</div><div class="bars reveal"><div class="bar" style="width:60.2%;--c:var(--s1)" title="Ollama: 2,586.32, range 2,545.43 to 2,733.44, 5 runs"><span class="fill"></span><em class="num">2,586</em></div></div></div><div class="row"><div class="t">512 prompt<br>+4,096 history</div><div class="bars reveal"><div class="bar" style="width:100.0%;--c:var(--s1)" title="Ollama: 4,294.67, range 4,266.75 to 4,530.10, 5 runs"><span class="fill"></span><em class="num">4,295</em></div></div></div><div class="row"><div class="t">512 prompt<br>+16,384 history</div><div class="bars reveal"><div class="bar" style="width:88.9%;--c:var(--s1)" title="Ollama: 3,820.07, range 3,808.17 to 3,947.51, 5 runs"><span class="fill"></span><em class="num">3,820</em></div></div></div><div class="callout">With 16,384 tokens of history its reading speed changes by +48%.</div></div><div class="chart"><h3>Wait for the first word</h3><p class="u">seconds · lower is better</p><div class="row"><div class="t">512 prompt<br>no history</div><div class="bars reveal"><div class="bar" style="width:4.5%;--c:var(--s1)" title="Ollama: 0.20 s, range 0.19 to 0.20, 5 runs"><span class="fill"></span><em class="num">0.20</em></div></div></div><div class="row"><div class="t">512 prompt<br>+4,096 history</div><div class="bars reveal"><div class="bar" style="width:24.3%;--c:var(--s1)" title="Ollama: 1.07 s, range 1.02 to 1.08, 5 runs"><span class="fill"></span><em class="num">1.07</em></div></div></div><div class="row"><div class="t">512 prompt<br>+16,384 history</div><div class="bars reveal"><div class="bar" style="width:100.0%;--c:var(--s1)" title="Ollama: 4.42 s, range 4.28 to 4.44, 5 runs"><span class="fill"></span><em class="num">4.42</em></div></div></div><div class="callout">With 16,384 tokens of history the wait goes from 0.20 s to 4.42 s.</div></div></div>
+    <details class="tbl" open><summary>Table: every test, median (writing and wait show lowest–highest), the day it ran and how many runs were counted</summary><div class="tscroll"><table><thead><tr><th>Test</th><th>Writing tok/s</th><th>Reading tok/s</th><th>First word, s</th><th>Day</th><th>Runs</th></tr></thead><tbody><tr><td>Ollama · 512 prompt · no history</td><td class="num">129.41 (129.13–131.20)</td><td class="num">2,586.3</td><td class="num">0.20 (0.19–0.20)</td><td class="num">Aug 3</td><td class="num">5</td></tr><tr><td>Ollama · 512 prompt · +4,096 history</td><td class="num">124.89 (123.46–125.91)</td><td class="num">4,294.7</td><td class="num">1.07 (1.02–1.08)</td><td class="num">Aug 3</td><td class="num">5</td></tr><tr><td>Ollama · 512 prompt · +16,384 history</td><td class="num">113.14 (112.60–113.82)</td><td class="num">3,820.1</td><td class="num">4.42 (4.28–4.44)</td><td class="num">Aug 3</td><td class="num">5</td></tr></tbody></table></div></details>
+  </section>
+<section aria-label="Temperatures">
+    <h2>Temperatures</h2>
+    <p class="lede">Temperatures were not logged for this run. It predates the every-sensor rule of 2026-12-02, and no temperature file was saved with it, so this page shows none and borrows none from another run.</p>
+  </section>
+<section aria-label="Honest limits"><h2>Honest limits</h2><ul class="limits"><li>Speed only. No tool-calling or quality benchmark was run on this model on this box, so nothing here says how well it reasons or calls tools.</li><li>One conversation at a time only. The 8 and 32 at once lanes above show as not measured: no crowd test was run.</li><li>Temperatures were not logged for this run; no temperature is shown and none is borrowed from another run.</li><li>Memory use was not logged.</li><li>Which of the two cards the model used was not recorded in the result file.</li></ul></section>
+</main>
+<footer><div class="wrap">llama-benchy, an early development build · Ollama (version not recorded) · numbers are computed from the result files.</div></footer>
+<script>
+(function(){
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // headline tiles count up from zero on load
+  document.querySelectorAll('[data-count]').forEach(function(el){
+    var to = parseFloat(el.dataset.count), dp = +el.dataset.dp, pre = el.dataset.pre || '', unit = el.querySelector('small');
+    var u = unit ? unit.outerHTML : '';
+    if (reduce) return;
+    var t0 = null, D = 1200;
+    function f(v){ return pre + v.toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp}) + u; }
+    function step(t){ if(t0===null) t0=t; var k=Math.min(1,(t-t0)/D), e=1-Math.pow(1-k,3); el.innerHTML=f(to*e); if(k<1) requestAnimationFrame(step); }
+    el.innerHTML = f(0); requestAnimationFrame(step);
+  });
+  // bars, dots, traces and memory fills grow when scrolled into view
+  var els = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window) || reduce) { els.forEach(function(e){ e.classList.add('in'); }); }
+  else {
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); }, {threshold:.25});
+    els.forEach(function(e){ io.observe(e); });
+  }
+  // temperature trace: crosshair + readout
+  document.querySelectorAll('svg[data-trace]').forEach(function(svg){
+    var d = JSON.parse(svg.dataset.trace), xh = svg.querySelector('.xh'), out = document.getElementById(svg.dataset.out);
+    var base = out.textContent;
+    function at(ev){
+      var r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * d.W;
+      if (x < d.L || x > d.W - d.R) { svg.classList.remove('hov'); out.textContent = base; return; }
+      var t = (x - d.L) / (d.W - d.L - d.R) * d.dur, i = 0, best = 1e9;
+      for (var j = 0; j < d.t.length; j++) { var dd = Math.abs(d.t[j] - t); if (dd < best) { best = dd; i = j; } }
+      var px = d.L + d.t[i] / d.dur * (d.W - d.L - d.R);
+      xh.setAttribute('x1', px); xh.setAttribute('x2', px); svg.classList.add('hov');
+      out.textContent = 'minute ' + (d.t[i]/60).toFixed(1) + ': ' + d.s.map(function(s){ return s.n + ' ' + s.v[i] + ' °F'; }).join(' · ');
+    }
+    svg.addEventListener('pointermove', at);
+    svg.addEventListener('pointerleave', function(){ svg.classList.remove('hov'); out.textContent = base; });
+  });
+})();
+</script>
+<script>
+const HIVE_CROWD = {"label": "measured · one conversation", "start": 1, "levels": [{"n": 1, "total": 129.41, "each": 129.41, "total_txt": "129.4", "each_txt": "129.4"}, {"n": 8, "measured": false}, {"n": 32, "measured": false}]};
+(function(){
+  const C=HIVE_CROWD, reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const lv=C.levels, maxN=Math.max(...lv.map(l=>l.n)), live=lv.filter(l=>l.measured!==false);
+  const solo=live.find(l=>l.n===1)||live[0];
+  const lanes=document.getElementById("crowd-lanes"), seg=document.getElementById("crowd-seg");
+  const fmt=(v)=>v.toLocaleString("en-US",{minimumFractionDigits:v<100?1:0,maximumFractionDigits:v<100?2:0});
+  const maxM=Math.max(...live.map(l=>l.n)); document.getElementById("crowd-title").textContent= maxM===1 ? "What one conversation at a time looks like" : `What ${maxM} at once looks like`;
+  document.getElementById("crowd-lede").textContent= live.length>1
+    ? "Each lane is one conversation. One copy of the model serves every lane, batched into the same pass through the hardware. Switch the count to see the trade: more lanes, more total output, a little less for each."
+    : `Each lane is one conversation, and the token dots move at this rig's measured speed. This run was measured one conversation at a time, so one lane is lit; the ${lv.filter(l=>l.measured===false).map(l=>l.n).join(" and ")}-at-once crowd test has not been run on this rig yet.`;
+  lanes.innerHTML=Array.from({length:maxN},(_,i)=>`<div class="crowd-lane"><i style="animation-delay:-${(i*0.37)%1.9}s"></i><i style="animation-delay:-${(i*0.37+0.95)%1.9}s"></i></div>`).join("");
+  seg.innerHTML=lv.map(l=>`<button type="button" data-n="${l.n}"${l.measured===false?' disabled title="not measured on this rig yet"':''}>${l.n}</button>`).join("");
+  const miss=lv.filter(l=>l.measured===false).map(l=>l.n);
+  if(miss.length){const n=document.getElementById("crowd-note");n.hidden=false;n.textContent=`${miss.join(" and ")} at once: not measured on this rig yet`;}
+  document.getElementById("crowd-cap").textContent=C.label;
+  let shown=0;
+  function count(el,to){
+    if(reduce){el.innerHTML=fmt(to)+"<small>tok/s</small>";shown=to;return;}
+    const from=shown,t0=performance.now();shown=to;
+    (function step(t){const k=Math.min(1,(t-t0)/900),v=from+(to-from)*(1-Math.pow(1-k,3));
+      el.innerHTML=fmt(v)+"<small>tok/s</small>";if(k<1)requestAnimationFrame(step);})(t0);
+  }
+  /* dot speed: a lane crosses in 0.9 s at 46.5 tok/s (the reference 3090 run); slower rigs cross slower, capped 0.5–6 s */
+  const dur=e=>Math.min(6,Math.max(.5,46.5/e*0.9)).toFixed(2)+"s";
+  function set(n){
+    const L=lv.find(l=>l.n===n);
+    [...lanes.children].forEach((ln,i)=>{ln.style.opacity=i<n?1:.18;
+      ln.querySelectorAll("i").forEach(d=>{d.style.display=i<n?"":"none";d.style.animationDuration=dur(L.each);});});
+    document.getElementById("crowd-total").innerHTML=L.total_txt+"<small>tok/s</small>";
+    document.getElementById("crowd-each").textContent=`${L.each_txt} tok/s each`;
+    seg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.n===n)));
+  }
+  seg.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)set(+b.dataset.n);});
+  set(C.start||live[live.length-1].n);
+})();
+</script>
+</body>
+</html>
