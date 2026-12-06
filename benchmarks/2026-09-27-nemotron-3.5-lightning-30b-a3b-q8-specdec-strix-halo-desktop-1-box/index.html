@@ -235,6 +235,9 @@ body .crowd-note{color:var(--ink)}
 @media (max-width:900px){.crowd-box{grid-template-columns:1fr}}
 @media (max-width:520px){.crowd-big{font-size:44px}}
 @media (prefers-reduced-motion:reduce){.crowd-lane i{animation:none;left:40%}}
+/* ---- watch the run ---- */
+#watch video{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#000}
+#watch .lede{margin-top:10px}
 </style></head>
 <body>
 <a class="skip" href="#results">Skip to results</a>
@@ -271,6 +274,14 @@ body .crowd-note{color:var(--ink)}
     </div>
   </div>
 </section>
+  <section aria-label="Watch the run" id="watch">
+    <h2>Watch the run</h2>
+    <video controls preload="none" playsinline muted poster="run-poster.jpg" width="1214" height="1136">
+      <source src="run.mp4" type="video/mp4">
+      <a href="run.mp4">Download the clip (MP4, no sound)</a>
+    </video>
+    <p class="lede">A screen recording of this run's live graph at real speed. 1 min 20 s long, no sound. A moment where another window covered the graph is cut out. Only the figures are shown; the panel where the model writes its answer is covered. The graph's own table shows averages; the tables on this page use medians, so a last digit can differ. The clip shows one leg of this page's runs.</p>
+  </section>
 
 <section aria-label="What was measured">
     <h2>What this run measured, and what it did not</h2>
