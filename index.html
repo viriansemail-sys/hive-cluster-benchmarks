@@ -43,10 +43,16 @@ footer{margin-top:40px;font:11px "JetBrains Mono",monospace;color:var(--mute);bo
     </div>
   </header>
   <div class="cards">
+    <a class="card" href="benchmarks/2026-12-05-qwen4-35b-a3b-fp8-gb10-1-box/">
+      <h2>Qwen4-35B-A3B FP8 · 1 NVIDIA GB10 desktop</h2>
+      <div class="meta">35B MoE · takes pictures and video · FP8, Qwen's own build · 60.2 GB · one desktop · NVIDIA GB10, shared memory · vLLM, draft head on · tool-calling sample</div>
+      <div class="nums"><div><b>36.6</b><span>tok/s answers</span></div><div><b>657K</b><span>tokens of context</span></div><div><b>70%</b><span>multi-step tool calls, sample</span></div></div>
+      <div class="go">Open the benchmark →</div>
+    </a>
     <a class="card" href="benchmarks/2026-12-05-qwen4-35b-a3b-vs-nemotron-omni-rtx-3090-1-box/">
       <h2>Qwen4-35B-A3B 8-bit against Nemotron 3 Nano Omni · 2 RTX 3090</h2>
-      <div class="meta">35B MoE · takes pictures and video · 8-bit · 38.2 GB + 0.9 GB add-on · one desktop · 2 RTX 3090 · both models on the same settings · tool-calling sample on different engines</div>
-      <div class="nums"><div><b>116.9</b><span>tok/s answers</span></div><div><b>172.9</b><span>tok/s, the Omni</span></div><div><b>70% · 38%</b><span>multi-step tool calls, sample</span></div></div>
+      <div class="meta">35B MoE · takes pictures and video · 8-bit · 38.2 GB + 0.9 GB add-on · one desktop · 2 RTX 3090 · both models on the same settings</div>
+      <div class="nums"><div><b>116.9</b><span>tok/s answers</span></div><div><b>172.9</b><span>tok/s, the Omni</span></div><div><b>118.7</b><span>tok/s, 4-bit build</span></div></div>
       <div class="go">Open the benchmark →</div>
     </a>
     <a class="card" href="benchmarks/2026-12-04-gemma-4-e2b-jetson-orin-nano-1-box/">
