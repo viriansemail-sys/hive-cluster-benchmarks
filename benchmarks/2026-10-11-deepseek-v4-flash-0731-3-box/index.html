@@ -175,6 +175,9 @@ footer{font-family:var(--mono);font-size:11px;color:var(--mute);border-top:1px s
 @media (max-width:900px){.crowd-box{grid-template-columns:1fr}}
 @media (max-width:520px){.crowd-big{font-size:44px}}
 @media (prefers-reduced-motion:reduce){.crowd-lane i{animation:none;left:40%}}
+/* ---- watch the run ---- */
+#watch video{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#000}
+#watch .lede{margin-top:10px}
 </style>
 
 <style>
@@ -279,6 +282,14 @@ footer{font-family:var(--mono);font-size:11px;color:var(--mute);border-top:1px s
     </div>
   </div>
 </section>
+  <section aria-label="Watch the run" id="watch">
+    <h2>Watch the run</h2>
+    <video controls preload="none" playsinline muted poster="run-poster.jpg" width="1194" height="1136">
+      <source src="run.mp4" type="video/mp4">
+      <a href="run.mp4">Download the clip (MP4, no sound)</a>
+    </video>
+    <p class="lede">A screen recording of this run's live graph: the first 12 seconds at real speed, the middle at 6× speed, the final results held at the end. 1 min 30 s long, no sound. Only the figures are shown; the panel where the model writes its answer is covered. The graph's own table shows averages; the tables on this page use medians, so a last digit can differ. The clip shows one leg of this page's runs.</p>
+  </section>
 
   <section>
     <h2>Original V4-Flash vs. 0731, same three boxes, same engine, same test</h2>
