@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light dark"><title>Qwen4-35B-A3B FP8 on one NVIDIA GB10 desktop · Hive Benchmarks</title>
+<meta name="color-scheme" content="light dark"><title>Qwen4-35B-A3B FP8 on one NVIDIA DGX Spark · Hive Benchmarks</title>
 <script>document.documentElement.classList.add('js')</script>
 <style>
 /* Beeswax & Ink by day, Lantern by night (follows the OS light/dark setting). Hive Beeswax & Ink standard */
@@ -243,9 +243,9 @@ body .crowd-note{color:var(--ink)}
   <img class="badge" src="bee.png" alt="Hive AI bee badge">
   <div style="min-width:0;flex:1">
     <div class="eyebrow">Hive Benchmarks · Dec 5, 2026</div>
-    <h1>Qwen4-35B-A3B on one NVIDIA GB10 desktop, with vLLM</h1>
-    <p class="sub">Qwen4-35B-A3B is a 35-billion-parameter model with about 3 billion awake per word. It takes text, pictures and video, and it does not hear. Here it ran as Qwen&#x27;s own FP8 build on vLLM, on one NVIDIA GB10 desktop where the processor and the graphics chip share one pool of memory, with the model&#x27;s built-in draft head switched on, 3 draft tokens. Speed was measured one conversation at a time; a tool-calling sample follows.</p>
-    <div class="mline" aria-label="The machine"><span>NVIDIA GB10 (Grace Blackwell)</span><span>one pool of memory for processor and graphics</span><span>vLLM</span><span>Qwen&#x27;s own FP8 build</span><span>built-in draft head on, 3 draft tokens</span><span>FP8 answer cache</span></div>
+    <h1>Qwen4-35B-A3B on one NVIDIA DGX Spark, with vLLM</h1>
+    <p class="sub">Qwen4-35B-A3B is a 35-billion-parameter model with about 3 billion awake per word. It takes text, pictures and video, and it does not hear. Here it ran as Qwen&#x27;s own FP8 build on vLLM, on one NVIDIA DGX Spark (the ASUS Ascent GX10 build) where the processor and the graphics chip share one pool of memory, with the model&#x27;s built-in draft head switched on, 3 draft tokens. Speed was measured one conversation at a time; a tool-calling sample follows.</p>
+    <div class="mline" aria-label="The machine"><span>NVIDIA DGX Spark · ASUS Ascent GX10</span><span>NVIDIA GB10 (Grace Blackwell)</span><span>one pool of memory for processor and graphics</span><span>vLLM</span><span>Qwen&#x27;s own FP8 build</span><span>built-in draft head on, 3 draft tokens</span><span>FP8 answer cache</span></div>
   </div></div></header>
 <main class="wrap" id="results">
 <section aria-label="Headline numbers">
