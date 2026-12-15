@@ -2,6 +2,9 @@
 
 ## ▶ [View the benchmarks (live pages)](https://viriansemail-sys.github.io/hive-cluster-benchmarks/)
 
+- [Qwen4-35B-A3B abliterated 8-bit · three RTX 3090s · 125 tok/s, one conversation at a time](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-14-qwen4-35b-a3b-abliterated-q8-three-rtx-3090-1-box/)
+- [Qwen3-VL 30B-A3B AWQ · one new RTX 3090 in an external enclosure · 172 tok/s, 950 with 32 at once](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-14-qwen3-vl-30b-a3b-awq-rtx-3090-1-box/)
+- [Qwen4-35B-A3B abliterated 8-bit · two RTX 3090s · 134 tok/s, one conversation at a time](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-09-qwen4-35b-a3b-abliterated-q8-two-rtx-3090-1-box/)
 - [Qwen4-35B-A3B FP8 · one NVIDIA DGX Spark · 37 tok/s](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-05-qwen4-35b-a3b-fp8-gb10-1-box/)
 - [Qwen4-35B-A3B 8-bit against Nemotron 3 Nano Omni · two RTX 3090s · 117 tok/s](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-05-qwen4-35b-a3b-vs-nemotron-omni-rtx-3090-1-box/)
 - [Gemma 4 E2B 4-bit · one Jetson Orin Nano · 29 tok/s](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-04-gemma-4-e2b-jetson-orin-nano-1-box/)
@@ -64,6 +67,9 @@ Local frontier-class models, run as one model across a small home cluster: two A
 
 | Date | Model | Size | Boxes | Answer speed | Page |
 |---|---|---|---|---|---|
+| 2026-12-14 | Qwen4-35B-A3B abliterated (35B MoE, ~3B active) · Q8_0 + LoRA adapter at 1.5 · built-in draft head on · 3 RTX 3090 (72 GB) at 250 W · 32k context · speed run only | 59.4 GB | 1 | ~124.9 tok/s (124.6 with 16K history) | [open page](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-14-qwen4-35b-a3b-abliterated-q8-three-rtx-3090-1-box/) |
+| 2026-12-14 | Qwen3-VL 30B-A3B Instruct · AWQ 4-bit · vLLM 0.26.0 · 1 new RTX 3090 (24 GB) in an external enclosure at its stock 350 W · 1, 8 and 32 at once | 17.9 GB | 1 | ~171.5 tok/s (154.8 with 4K history; 950 total with 32 at once) | [open page](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-14-qwen3-vl-30b-a3b-awq-rtx-3090-1-box/) |
+| 2026-12-09 | Qwen4-35B-A3B abliterated (35B MoE, ~3B active) · Q8_0 + LoRA adapter at 1.5 · built-in draft head on · 2 RTX 3090 (48 GB) at 250 W · 32k context · speed run only | 59.4 GB | 1 | ~133.7 tok/s (125.4 with 16K history) | [open page](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-09-qwen4-35b-a3b-abliterated-q8-two-rtx-3090-1-box/) |
 | 2026-12-05 | Qwen4-35B-A3B · FP8 (Qwen's own build) · vLLM · built-in draft head on, 3 draft tokens · 1 NVIDIA DGX Spark (ASUS Ascent GX10, GB10 shared memory) · 657,152-token context | 60.2 GB | 1 | ~36.6 tok/s (35.7 with 16K history) | [open page](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-05-qwen4-35b-a3b-fp8-gb10-1-box/) |
 | 2026-12-05 | Qwen4-35B-A3B · Q8_0 · 2 RTX 3090 (48 GB) · 32k context · head to head with Nemotron 3 Nano Omni Q8_0 | 38.2 GB + 0.9 GB | 1 | ~116.9 tok/s (111.3 with 16K history; the Omni ~172.9 on the same settings; 4-bit build ~118.7) | [open page](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-05-qwen4-35b-a3b-vs-nemotron-omni-rtx-3090-1-box/) |
 | 2026-12-04 | Gemma 4 E2B · Q4_0 · 1 Jetson Orin Nano Super (8 GB shared memory) | 2.8 GB | 1 | ~29.4 tok/s (27.3 with 16K history) | [open page](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-04-gemma-4-e2b-jetson-orin-nano-1-box/) |
