@@ -2,6 +2,7 @@
 
 ## ▶ [View the benchmarks (live pages)](https://viriansemail-sys.github.io/hive-cluster-benchmarks/)
 
+- [Laguna S 2.1 Uncensored Heretic 4-bit · one Ryzen AI Max+ 395 desktop · 31.8 tok/s, 47.8 with 32 at once](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-16-laguna-s-2.1-heretic-q4km-ryzen-ai-max-395-1-box/)
 - [MiniMax-M2.7 abliterated 3-bit · one Minisforum N5 MAX · 32 tok/s, 40 with 8 at once](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-16-minimax-m2.7-abliterated-iq3xxs-minisforum-n5-max-1-box/)
 - [Qwen4-35B-A3B abliterated 8-bit · three RTX 3090s · 125 tok/s, one conversation at a time](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-14-qwen4-35b-a3b-abliterated-q8-three-rtx-3090-1-box/)
 - [Qwen3-VL 30B-A3B AWQ · one new RTX 3090 in an external enclosure · 172 tok/s, 950 with 32 at once](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-14-qwen3-vl-30b-a3b-awq-rtx-3090-1-box/)
@@ -69,6 +70,7 @@ Local frontier-class models, run as one model across a small home cluster: two A
 
 | Date | Model | Size | Boxes | Answer speed | Page |
 |---|---|---|---|---|---|
+| 2026-12-16 | Laguna S 2.1 Uncensored Heretic (117.6B MoE, 10 of 256 experts per word) · imatrix Q4_K_M (4-bit) · llama.cpp ROCm b1390 · 1 Ryzen AI Max+ 395 desktop (128 GB, 103.1 GB graphics memory) · 1, 8 and 32 at once | 71.2 GB | 1 | ~31.8 tok/s (22.3 with 16K history; 47.8 total with 32 at once) | [open page](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-16-laguna-s-2.1-heretic-q4km-ryzen-ai-max-395-1-box/) |
 | 2026-12-16 | MiniMax-M2.7 abliterated (228.7B MoE, 8 of 256 experts per word) · imatrix IQ3_XXS (3-bit) · llama.cpp ROCm b1390 · 1 Minisforum N5 MAX (Ryzen AI Max+ 395, 128 GB shared memory) · 18k context · 1, 8 and 32 at once | 88.0 GB | 1 | ~32.5 tok/s (12.8 with 16K history; 40.3 total with 8 at once) | [open page](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-16-minimax-m2.7-abliterated-iq3xxs-minisforum-n5-max-1-box/) |
 | 2026-12-14 | Qwen4-35B-A3B abliterated (35B MoE, ~3B active) · Q8_0 + LoRA adapter at 1.5 · built-in draft head on · 3 RTX 3090 (72 GB) at 250 W · 32k context · speed run only | 59.4 GB | 1 | ~124.9 tok/s (124.6 with 16K history) | [open page](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-14-qwen4-35b-a3b-abliterated-q8-three-rtx-3090-1-box/) |
 | 2026-12-14 | Qwen3-VL 30B-A3B Instruct · AWQ 4-bit · vLLM 0.26.0 · 1 new RTX 3090 (24 GB) in an external enclosure at its stock 350 W · 1, 8 and 32 at once | 17.9 GB | 1 | ~171.5 tok/s (154.8 with 4K history; 950 total with 32 at once) | [open page](https://viriansemail-sys.github.io/hive-cluster-benchmarks/benchmarks/2026-12-14-qwen3-vl-30b-a3b-awq-rtx-3090-1-box/) |
